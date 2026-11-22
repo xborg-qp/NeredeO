@@ -277,7 +277,7 @@ npm run lint
 npm run build
 ```
 
-Expected: testler geçer (40 dosya, 296 test), `tsc` temiz, `lint` 0 hata / 12 mevcut uyarı, `build` başarılı.
+Expected: testler geçer (40 dosya, 295 test), `tsc` temiz, `lint` 0 hata / 12 mevcut uyarı, `build` başarılı.
 
 - [ ] **Step 2: Live smoke on the running server**
 
@@ -305,3 +305,13 @@ git commit -m "docs: record inventory fixes verification"
 - Review Focus maddelerinin her biri ilgili task'ın testinde pinlendi.
 - Task 2, `StatusBadge` gövdeden kaldırılmadan önce alt şeride eklendiği için kısa süreli çift rozet oluşabilir; aynı task içinde ikisi birlikte değiştirildiğinden son durum tek rozet.
 - Task 4'te `lottie_light` derlemesi ≈165 KB; JSON ≈56 KB koda gömülü; ağ isteği sayısı sıfır, yükleme hydration'dan önce başlar.
+
+## Uygulama notları
+
+2026-11-22'de Task 1–4 uygulandı ve tam doğrulama yapıldı.
+
+- **Test sayısı düzeltmesi:** Plan başlangıçta 40 dosya / 296 test bekliyordu; Task 4 kaldırılan alt klasör prefix testinin yerine yeni test eklemediği için gerçek sayı **40 dosya / 295 test**. Yukarıdaki Task 5 beklentisi 295 olarak güncellendi.
+- **Ölçülen kapılar:** `npm test` → 40 dosya, 295 test, tümü geçti; `npx tsc --noEmit --incremental false` → hata yok; `npm run lint` → 0 hata / 12 mevcut uyarı (10 `@next/next/no-img-element`, 2 kullanılmayan değişken: `_name`, `areaId`); `npm run build` → başarılı, 21 sayfa üretildi, rotalar dinamik.
+- **Canlı smoke (`npm run start`, port 3000):** `root:200`; `?q=zzzzz` yanıtında `animate-pulse` yer tutucusu 1 kez; `detail:200`; `/items/3` HTML'inde `bg-gray-50` açıklama kutusu 1 kez. Sunucu doğrulama sonunda açık bırakıldı.
+- **Sapmalar:** Yalnızca test sayısı (296 → 295). Task 2'de brief'teki test dilimleme kodu iki kartlı fixture'da çalışmadığı için testte minimum seçici düzeltmesi yapıldı; davranış beklentileri değişmedi.
+- **Ertelenen küçük bulgular:** (1) Task 1 testindeki bir yorum satırı `q` çipine atıf yapıyor ama ilgili `href` aslında `status` çipinin bağlantısı — davranış doğru, yalnızca yorum atfı gevşek. (2) `lottiePromise` reddederse ve bileşen hiç mount olmazsa tarayıcıda unhandled rejection görünebilir; sessiz hata politikası gereği dokunulmadı. (3) Lottie chunk'ı yüklenmezse yer tutucu görünür kalır (animasyonsuz ama boş değil). (4) Kart sınıfları ileride değişirse Task 2 testindeki seçiciler birlikte güncellenmeli.

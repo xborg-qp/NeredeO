@@ -1,6 +1,6 @@
 # Envanter düzen düzeltmeleri ve boş durum animasyonu — Kısa tasarım
 
-Tarih: 2026-11-22 · Durum: onay bekliyor · Seçimler: `4, 2, 3, 2, 3`
+Tarih: 2026-11-22 · Durum: onaylı · Seçimler: `4, 2, 3, 2, 3`
 
 ## Niyet / neden
 
