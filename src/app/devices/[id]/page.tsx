@@ -34,9 +34,10 @@ function operationalTone(status: string): "green" | "gray" {
   return status === "ACTIVE" ? "green" : "gray";
 }
 
-function issueTone(status: string): "red" | "yellow" | "gray" {
+function issueTone(status: string): "red" | "yellow" | "green" | "gray" {
   if (status === "OPEN") return "red";
   if (status === "IN_PROGRESS") return "yellow";
+  if (status === "RESOLVED") return "green";
   return "gray";
 }
 

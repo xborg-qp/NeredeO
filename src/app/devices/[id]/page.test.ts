@@ -255,6 +255,15 @@ describe("cihaz detayı yolu ve bilgi düzeni", () => {
     expect(html).not.toContain("Açık arıza:");
   });
 
+  it("çözülmüş arıza yeşil ton ve Çözüldü etiketiyle gösterilir", async () => {
+    getDevice.mockResolvedValue({ ...device, issues: [{ ...device.issues[0], status: "RESOLVED" }] });
+
+    const html = await renderHtml();
+
+    expect(html).toMatch(/<span class="[^"]*bg-green-100[^"]*">Çözüldü<\/span>/);
+    expect(html).not.toContain("Açık arıza:");
+  });
+
   it("arıza yoksa sayac ve liste yerine kesikli boş kutu gösterilir", async () => {
     getDevice.mockResolvedValue({ ...device, issues: [] });
 
