@@ -1,7 +1,11 @@
-// Sade: Eşya envanterini ayrı sayfada listeler; alana ve ada göre süzüp durum/adet gösterir.
-// Teknik: listItems/listAreas/listStatuses paralel okunur; getItemStatusPresentation durum etiketini üretir; q Türkçe küçük harfle aranır; görsel uploadUrl() ile basePath'e uyarlanır; her kart /items/[id] detayına gider.
+// Sade: Eşya envanterini rozetli başlık, katlanır filtre, çipler ve tek satır kartlarla listeler.
+// Teknik: readListFilters searchParams'ı okur; listItems/listAreas/listStatuses paralel okunur; alan adı ve Türkçe küçük harfli q name/category/area içinde aranır; form key'i filtrelerden türetilir; ham liste boşsa ilk kayıt, filtre boşsa temizleme durumu gösterilir; görsel uploadUrl() ile basePath'e uyarlanır ve tüm kart bağlantıları /items/[id] adresine gider.
 import Link from "next/link";
+import ContributorBadge from "@/components/ContributorBadge";
+import EmptyStateLottie from "@/components/EmptyStateLottie";
+import { StatusBadge } from "@/components/StatusBadge";
 import { getItemStatusPresentation } from "@/lib/itemStatus";
+import { listChips, listFormKey, listQuery, readListFilters } from "@/lib/listFilters";
 import { uploadUrl } from "@/lib/paths";
 import { listAreas, listStatuses } from "@/services/admin.service";
 import { listItems } from "@/services/item.service";
@@ -9,60 +13,120 @@ import { listItems } from "@/services/item.service";
 export default async function ItemsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; area?: string }>;
+  searchParams: Promise<{ q?: string; type?: string; area?: string }>;
 }) {
-  const { q = "", area = "" } = await searchParams;
+  const filters = readListFilters(await searchParams);
   const [items, areas, statuses] = await Promise.all([listItems(), listAreas(), listStatuses()]);
   const labels = Object.fromEntries(statuses.map((s) => [s.key, s.label]));
-  const ql = q.trim().toLocaleLowerCase("tr-TR");
+  const ql = filters.q.trim().toLocaleLowerCase("tr-TR");
 
   const rows = items.filter((item) => {
-    if (area && item.area.name !== area) return false;
+    if (filters.area && item.area.name !== filters.area) return false;
     if (!ql) return true;
     return `${item.name} ${item.category ?? ""} ${item.area.name}`.toLocaleLowerCase("tr-TR").includes(ql);
   });
 
+  const chips = listChips("/items", filters);
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Eşyalar</h1>
-        <p className="text-gray-600">Atölyelerdeki genel eşya ve aletlerin envanteri.</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <Link href="/" className="text-sm text-blue-600 hover:underline">← Envanter</Link>
+          <h1 className="text-2xl font-bold">Eşyalar</h1>
+          <p className="text-gray-600">Atölyelerdeki genel eşya ve aletlerin envanteri.</p>
+        </div>
+        <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
+          {`${rows.length} kayıt`}
+        </span>
       </div>
 
-      <form className="grid gap-3 rounded-lg border bg-white p-4 md:grid-cols-3">
-        <input name="q" defaultValue={q} placeholder="Eşya ara" className="rounded border px-3 py-2" />
-        <select name="area" defaultValue={area} className="rounded border px-3 py-2">
-          <option value="">Tüm Alanlar</option>
-          {areas.map((a) => (<option key={a.id} value={a.name}>{a.name}</option>))}
-        </select>
-        <div className="flex gap-2">
-          <button className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Filtrele</button>
-          <Link href="/items" className="rounded border px-4 py-2 hover:bg-gray-50">Temizle</Link>
+      <form key={listFormKey(filters)} className="rounded-lg border bg-white p-4">
+        <input name="q" defaultValue={filters.q} placeholder="Ara (ad, kategori, alan...)" className="w-full rounded border px-3 py-2" />
+        <div className="mt-3 border-t pt-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <details>
+              <summary className="cursor-pointer text-sm font-medium text-gray-700">Filtrele ▾</summary>
+              <div className="mt-3 grid gap-3 md:grid-cols-3">
+                <select name="area" defaultValue={filters.area} className="rounded border px-3 py-2">
+                  <option value="">Tüm Alanlar</option>
+                  {areas.map((a) => (<option key={a.id} value={a.name}>{a.name}</option>))}
+                </select>
+              </div>
+              <div className="mt-3 flex gap-2">
+                <button className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Uygula</button>
+                <Link href={listQuery("/items", { q: "", type: "", area: "" })} className="rounded border px-4 py-2 hover:bg-gray-50">Temizle</Link>
+              </div>
+            </details>
+
+            {chips.length > 0 && (
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                {chips.map((chip) => (
+                  <Link key={chip.key} href={chip.href} className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs text-blue-700">
+                    {chip.label} ×
+                  </Link>
+                ))}
+                <Link href={listQuery("/items", { q: "", type: "", area: "" })} className="text-sm text-gray-600 underline">Temizle</Link>
+              </div>
+            )}
+          </div>
         </div>
       </form>
 
-      <p className="text-sm text-gray-600">{rows.length} eşya bulundu.</p>
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {rows.map((item) => {
-          const presentation = getItemStatusPresentation(item.status, item.quantityAvailable, item.quantityTotal, labels);
-          return (
-            <Link key={item.id} href={`/items/${item.id}`} className="block overflow-hidden rounded-lg border bg-white shadow-sm hover:shadow">
-              {item.imagePath ? (
-                <img src={uploadUrl(item.imagePath) ?? ""} alt={item.name} className="h-36 w-full object-cover" />
-              ) : (
-                <div className="flex h-36 w-full items-center justify-center bg-gray-100 text-sm text-gray-400">Fotoğraf yok</div>
-              )}
-              <div className="space-y-1 p-4">
-                <h2 className="font-semibold">{item.name}</h2>
-                <p className="text-sm text-gray-600">{item.area.name}</p>
-                <p className="text-sm text-gray-700">{presentation.label} · {item.quantityAvailable}/{item.quantityTotal} adet</p>
+      {rows.length === 0 ? (
+        <div className="rounded-lg border bg-white p-8 text-center">
+          <div className="mx-auto flex flex-col items-center gap-4">
+            <EmptyStateLottie />
+            {items.length === 0 ? (
+              <>
+                <h2 className="text-lg font-semibold">Henüz eşya yok.</h2>
+                <p className="text-sm text-gray-600">İlk kaydı ekleyerek başlayın.</p>
+                <Link href="/admin/items/new" className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">İlk kaydı ekle</Link>
+              </>
+            ) : (
+              <>
+                <h2 className="text-lg font-semibold">Filtrelerle eşleşen eşya yok.</h2>
+                <p className="text-sm text-gray-600">Arama kelimesini veya seçimleri değiştirin.</p>
+                <Link href={listQuery("/items", { q: "", type: "", area: "" })} className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Filtreleri temizle</Link>
+              </>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {rows.map((item) => {
+            const href = `/items/${item.id}`;
+            const presentation = getItemStatusPresentation(item.status, item.quantityAvailable, item.quantityTotal, labels);
+            return (
+              <div key={item.id} className="overflow-hidden rounded-lg border bg-white shadow-sm">
+                <div className="flex gap-4 p-4">
+                  <Link href={href} className="w-[170px] shrink-0">
+                    {item.imagePath ? (
+                      <img src={uploadUrl(item.imagePath) ?? ""} alt={item.name} className="h-[170px] w-[170px] rounded object-cover" />
+                    ) : (
+                      <div className="flex h-[170px] min-h-[150px] w-[170px] items-center justify-center rounded bg-gray-100 text-center text-sm text-gray-400">Fotoğraf eklenmedi</div>
+                    )}
+                  </Link>
+                  <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-2">
+                      <p className="text-xs uppercase tracking-wide text-gray-500">{item.area.name}</p>
+                      <h2 className="text-xl font-bold">
+                        <Link href={href} className="hover:underline">{item.name}</Link>
+                      </h2>
+                      <p className="text-sm text-gray-700">{presentation.label.toLocaleLowerCase("tr-TR")} · {item.quantityAvailable} / {item.quantityTotal}</p>
+                    </div>
+                    <ContributorBadge name={item.createdBy?.displayName} avatarColor={item.createdBy?.avatarColor} label="Ekleyen" />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between border-t px-4 py-3">
+                  <StatusBadge text={presentation.label} tone={presentation.tone} />
+                  <Link href={href} className="text-sm font-medium text-blue-600 hover:underline">Detay →</Link>
+                </div>
               </div>
-            </Link>
-          );
-        })}
-      </div>
-      {rows.length === 0 && <p className="rounded-lg border bg-white p-8 text-center text-gray-600">Eşya bulunamadı.</p>}
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }
