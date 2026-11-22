@@ -1,14 +1,13 @@
 // Sade: Kullanıcılar sayfasındaki rol rozetlerini ve öğrenci kullanım kartlarını doğrular.
-// Teknik: next/navigation redirect REDIRECT hatası fırlatır; servisler ve action'lar taklit edilir, sayfa bileşeni gerçekten çağrılıp React çıktısı JSON üzerinden incelenir; yeni DOM bağımlılığı eklenmez.
+// Teknik: next/navigation redirect REDIRECT hatası fırlatır; getActor, servisler ve action'lar taklit edilir, gerçek can korunur; sayfa bileşeni gerçekten çağrılıp React çıktısı JSON üzerinden incelenir; yeni DOM bağımlılığı eklenmez.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Actor = { id: number; role: string; displayName: string };
 type UserRow = { id: number; role: string; displayName: string; accessCode: string | null; isActive: boolean };
 type UsageRow = { id: number; displayName: string; okulNo: string | null; sinif: string | null; lastUsedAt: Date | null };
 
-const { getActor, can, listUsers, listStudentUsage } = vi.hoisted(() => ({
+const { getActor, listUsers, listStudentUsage } = vi.hoisted(() => ({
   getActor: vi.fn(async (): Promise<Actor | null> => null),
-  can: vi.fn((actor: Actor | null, permission: string): boolean => Boolean(actor) && permission === "user:manage"),
   listUsers: vi.fn(async (): Promise<UserRow[]> => []),
   listStudentUsage: vi.fn(async (): Promise<UsageRow[]> => []),
 }));
@@ -27,7 +26,10 @@ vi.mock("@/app/actions", () => ({
   rotateAccessCodeAction: vi.fn(),
   updateUserAction: vi.fn(),
 }));
-vi.mock("@/services/authorization", () => ({ can, getActor }));
+vi.mock("@/services/authorization", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/services/authorization")>()),
+  getActor,
+}));
 vi.mock("@/services/user.service", () => ({ listUsers }));
 vi.mock("@/services/student-profile.service", () => ({ listStudentUsage }));
 
@@ -35,6 +37,7 @@ import UsersPage from "./page";
 
 const superAdmin: Actor = { id: 1, role: "SUPER_ADMIN", displayName: "Selin Ak" };
 const admin: Actor = { id: 2, role: "ADMIN", displayName: "Ahmet Yılmaz" };
+const student: Actor = { id: 4, role: "USER", displayName: "Zeynep Kaya" };
 const users: UserRow[] = [
   { id: 2, role: "USER", displayName: "Zeynep Kaya", accessCode: "NRD-1111-2222", isActive: true },
   { id: 3, role: "ADMIN", displayName: "Ahmet Yılmaz", accessCode: "NRD-3333-4444", isActive: true },
@@ -88,12 +91,9 @@ describe("kullanıcılar sayfası görsel düzeni", () => {
   it("roller renkli rozetlerle ve Türkçe karşılıklarıyla görünür", async () => {
     const out = await render();
 
-    expect(out).toContain('"tone":"blue"');
-    expect(out).toContain('"tone":"green"');
-    expect(out).toContain('"tone":"gray"');
-    expect(out).toContain("Görevli Öğrenci");
-    expect(out).toContain("Görevli Öğretmen");
-    expect(out).toContain("Admin");
+    expect(out).toContain('"text":"Görevli Öğrenci","tone":"blue"');
+    expect(out).toContain('"text":"Görevli Öğretmen","tone":"green"');
+    expect(out).toContain('"text":"Admin","tone":"gray"');
   });
 
   it("bilinmeyen rol gri rozet ve tire ile görünür", async () => {
@@ -103,8 +103,7 @@ describe("kullanıcılar sayfası görsel düzeni", () => {
 
     const out = await render();
 
-    expect(out).toContain('"tone":"gray"');
-    expect(out).toContain('"text":"-"');
+    expect(out).toContain('"text":"-","tone":"gray"');
     expect(out).not.toContain('"tone":"blue"');
   });
 
@@ -119,8 +118,16 @@ describe("kullanıcılar sayfası görsel düzeni", () => {
     expect(adminOut).not.toContain('"value":"ADMIN"');
   });
 
-  it("yetkisiz kullanıcı sayfayı açamaz ve servisler çağrılmaz", async () => {
+  it("oturumsuz kullanıcı sayfayı açamaz ve servisler çağrılmaz", async () => {
     getActor.mockResolvedValue(null);
+
+    await expect(UsersPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/admin");
+    expect(listUsers).not.toHaveBeenCalled();
+    expect(listStudentUsage).not.toHaveBeenCalled();
+  });
+
+  it("USER rolü gerçek can kuralıyla sayfadan döndürülür", async () => {
+    getActor.mockResolvedValue(student);
 
     await expect(UsersPage({ searchParams: Promise.resolve({}) })).rejects.toThrow("REDIRECT:/admin");
     expect(listUsers).not.toHaveBeenCalled();

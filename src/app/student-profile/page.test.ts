@@ -48,6 +48,7 @@ describe("öğrenci bilgileri sayfası", () => {
     expect(out).toContain("bg-green-600");
     expect(out).not.toContain("Örn. 1234");
     expect(out).not.toContain("Örn. 9-A");
+    expect(out).not.toContain('"placeholder"');
     expect(out).not.toContain("bg-blue-700");
     expect(out).toContain('"defaultValue":"123"');
     expect(out).toContain('"defaultValue":"9-A"');
