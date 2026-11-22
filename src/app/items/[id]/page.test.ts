@@ -135,4 +135,17 @@ describe("eşya detayı görsel düzeni", () => {
     expect(out).not.toContain("Kategori");
     expect(out).not.toContain("Konum detayı");
   });
+
+  it("açıklama hafif gri kutuda görünür", async () => {
+    const out = await render();
+    expect(out).toContain("bg-gray-50");
+    expect(out).toContain("Sınıf 2-B için projeksiyon.");
+  });
+
+  it("açıklama yoksa kutu çizilmez", async () => {
+    getItem.mockResolvedValue({ ...item, description: null });
+    const out = await render();
+    expect(out).not.toContain("bg-gray-50");
+    expect(out).not.toContain("Açıklama");
+  });
 });

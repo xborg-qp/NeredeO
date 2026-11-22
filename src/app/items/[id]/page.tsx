@@ -1,5 +1,5 @@
-// Sade: Tek eşyanın detayını ana envanterle uyumlu yol, görsel ve bilgi düzeniyle gösterir; stok paneli ortada açılır.
-// Teknik: params/searchParams Promise'inden id ve mesaj anahtarları okunur; getItem+listStatuses+getActor paralel; decisionMessage success/error mesajını çevirir; durum rozeti getItemStatusPresentation'dan gelir; submitLabel öğrenciye "Onaya Gönder", öğretmene "Güncelle" verir; adjustStockAction "ITEM" ile bağlanır; görsel uploadUrl ile basePath'e uyarlanır.
+// Sade: Tek eşyanın detayını ana envanterle uyumlu yol, görsel ve bilgi düzeniyle gösterir; stok paneli ortada açılır; açıklama hafif gri kutuda başlığıyla yer alır, açıklama yoksa kutu çizilmez.
+// Teknik: params/searchParams Promise'inden id ve mesaj anahtarları okunur; getItem+listStatuses+getActor paralel; decisionMessage success/error mesajını çevirir; durum rozeti getItemStatusPresentation'dan gelir; submitLabel öğrenciye "Onaya Gönder", öğretmene "Güncelle" verir; adjustStockAction "ITEM" ile bağlanır; görsel uploadUrl ile basePath'e uyarlanır; açıklama bloğu rounded-lg border border-gray-200 bg-gray-50 p-3 kutusunda.
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -79,9 +79,9 @@ export default async function ItemDetailPage({ params, searchParams }: { params:
           {item.category && <InfoRow label="Kategori">{item.category}</InfoRow>}
           {item.locationNote && <InfoRow label="Konum detayı">{item.locationNote}</InfoRow>}
           {item.description && (
-            <div>
-              <p className="font-medium">Açıklama:</p>
-              <p className="whitespace-pre-wrap text-gray-700">{item.description}</p>
+            <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+              <p className="font-medium">Açıklama</p>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700">{item.description}</p>
             </div>
           )}
           <p className="text-xs text-gray-500">Son güncelleme: {item.updatedAt.toLocaleString("tr-TR")}</p>
