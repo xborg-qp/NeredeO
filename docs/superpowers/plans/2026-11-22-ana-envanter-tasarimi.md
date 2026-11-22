@@ -82,7 +82,7 @@ Expected: FAIL — `EmptyStateLottie.tsx` henüz yok, ilk test `existsSync` iddi
 - [ ] **Step 4: Testin geçtiğini doğrula**
 
 Run: `npx vitest run src/components/EmptyStateLottie.test.ts`
-Expected: PASS — iki test yeşil.
+Expected: PASS — üç test yeşil.
 
 - [ ] **Step 5: Commit**
 
@@ -115,7 +115,7 @@ git commit -m "feat: boş durum için Lottie animasyon bileşeni"
 it("dolu filtrelerden çipler üretir", () => {
   expect(inventoryChips({ q: "masa", kind: "device", area: "", status: "arizali" }))
     .toEqual([
-      { key: "q", label: "Arama: masa", href: "/?q=masa&kind=device&status=arizali" },
+      { key: "q", label: "Arama: masa", href: "/?kind=device&status=arizali" },
       { key: "kind", label: "Cihaz", href: "/?q=masa&status=arizali" },
       { key: "status", label: "Arızalı / Sorunlu", href: "/?q=masa&kind=device" },
     ]);
@@ -199,7 +199,7 @@ Expected: FAIL — yeni metin/sınıf/`details` iddiaları mevcut çıktıda yok
 
 `src/app/page.tsx` içinde:
 - Başlık bloğunu `flex items-start justify-between gap-3` yap; `h1` ve kısa açıklama kalır; sağa `2 kayıt` üreten rozet `<span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">` koy. Ayrı `{n} kayıt bulundu.` satırını sil.
-- Form kartında arama input'u yerinde kalır; `kind`/`area`/`status` select'lerini ve “Filtrele” düğmesini `<details className="mt-3 ...">` / `<summary>Filtreler ▾</summary>` içine al; “Temizle” `<Link href="/">` korunur. Select `name` ve `defaultValue` değerleri aynen kalır.
+- Form kartında arama input'u yerinde kalır; `kind`/`area`/`status` select'lerini ve “Filtrele” düğmesini `<details className="mt-3 ...">` / `<summary>Filtreler ▾</summary>` içine al; “Temizle” `<Link href="/">` korunur. Select `name` ve `defaultValue` değerleri aynen kalır. Forma ``key={`q=${q}&kind=${kind}&area=${area}&status=${status}`}`` eklenir: çip/Temizle bağlantılarıyla aynı rota içinde gezilince kontrolsüz alanların canlı değeri bayat kalmasın. React 19 `defaultValue` güncellese bile kullanıcının yazdığı `input.value` ve `select` seçimini sıfırlamaz.
 - Sayfada `const EMPTY_FILTERS: InventoryFilterValues = { q: "", kind: "", area: "", status: "" };` tanımla. Formun altında `inventoryChips({ q, kind, area, status }).map(...)` ile çipleri çiz; her çip `<Link href={chip.href}>` olup metni `chip.label`, sınıfı `rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs text-blue-700` olsun; ayrıca “Temizle” bağlantısı `inventoryQuery(EMPTY_FILTERS)` sonucunu kullanır.
 - Dosya üstü Sade + Teknik notunu yeni görünümü anlatacak şekilde güncelle; veri okuma/filtreleme koduna dokunma.
 

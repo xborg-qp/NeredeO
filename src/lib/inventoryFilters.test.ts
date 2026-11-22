@@ -18,6 +18,15 @@ describe("envanter filtre çipleri", () => {
       .toBe("/?q=masa&status=arizali");
   });
 
+  it("alan çipi ham adı, bilinmeyen değerler ham kodu kullanır", () => {
+    expect(inventoryChips({ q: "", kind: "bilinmeyen", area: "Sınıf 1", status: "ozel" }))
+      .toEqual([
+        { key: "kind", label: "bilinmeyen", href: "/?area=S%C4%B1n%C4%B1f+1&status=ozel" },
+        { key: "area", label: "Sınıf 1", href: "/?kind=bilinmeyen&status=ozel" },
+        { key: "status", label: "ozel", href: "/?kind=bilinmeyen&area=S%C4%B1n%C4%B1f+1" },
+      ]);
+  });
+
   it("filtre yoksa kök adres ve boş çip listesi döner", () => {
     const empty: InventoryFilterValues = { q: "", kind: "", area: "", status: "" };
     expect(inventoryQuery(empty)).toBe("/");
