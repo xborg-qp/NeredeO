@@ -1,0 +1,86 @@
+// Sade: Admin eşya yönetiminin kart düzenini, filtrelerini ve boş durumlarını doğrular.
+// Teknik: Servisler vi.hoisted ile taklit edilir; sayfa doğrudan çağrılıp statik HTML incelenir.
+import { renderToStaticMarkup } from "react-dom/server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { ItemWithArea } from "@/services/item.service";
+
+const mocks = vi.hoisted(() => ({
+  listItems: vi.fn(async (): Promise<ItemWithArea[]> => []),
+  listAreas: vi.fn(async () => [{ id: 1, name: "Atölye A" }]),
+  listStatuses: vi.fn(async () => [{ key: "calisiyor", label: "Çalışıyor" }]),
+  getAdminDashboard: vi.fn(async () => ({ items: 24, devices: 12, consumables: 18, areas: 5, statuses: 4, openIssues: 3 })),
+  deleteItemAction: vi.fn(async () => {}),
+}));
+vi.mock("@/services/item.service", () => ({ listItems: mocks.listItems }));
+vi.mock("@/services/admin.service", () => ({ listAreas: mocks.listAreas, listStatuses: mocks.listStatuses, getAdminDashboard: mocks.getAdminDashboard }));
+vi.mock("@/app/actions", () => ({ deleteItemAction: mocks.deleteItemAction }));
+vi.mock("next/link", async () => {
+  const { createElement } = await import("react");
+  return { default: (p: { href: string; children: unknown }) => createElement("a", { href: p.href }, p.children as never) };
+});
+vi.mock("@/components/EmptyStateLottie", () => ({ default: () => "LOTTIE" }));
+
+import AdminPage from "./page";
+
+const item = {
+  id: 1, name: "Dremel 3000", areaId: 1, area: { id: 1, name: "Atölye A" },
+  quantityTotal: 5, quantityAvailable: 4, status: "calisiyor",
+  createdBy: { displayName: "Ahmet", avatarColor: "#3B82F6" },
+  approvedBy: null, imagePath: null, category: null, description: null,
+  locationNote: null, createdById: 1, approvedById: null,
+  createdAt: new Date(0), updatedAt: new Date(0),
+} as ItemWithArea;
+
+async function render(params: Record<string, string> = {}) {
+  const element = await AdminPage({ searchParams: Promise.resolve(params) });
+  return renderToStaticMarkup(element);
+}
+
+describe("admin eşya yönetimi", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.listItems.mockResolvedValue([item]);
+  });
+
+  it("pano korunur, rozet filtreli sayıyı gösterir", async () => {
+    const html = await render({ q: "dremel" });
+    expect(html).toContain("24");
+    expect(html).toContain("1 kayıt");
+    expect(html).toContain("bg-green-600");
+    expect(html).not.toContain("<table");
+  });
+
+  it("arama açık, diğer alanlar panelde, çipler kaldırılabilir", async () => {
+    const html = await render({ q: "dremel", area: "1", status: "aktif", createdBy: "Ahmet", error: "notfound" });
+    expect(html).toContain("Filtrele ▾");
+    expect(html).toContain("Durum: Aktif / Stokta");
+    expect(html).toContain("Alan: Atölye A");
+    expect(html).toContain("Ekleyen: Ahmet");
+    expect(html).toContain("Kayıt bulunamadı.");
+    expect(html).toContain("Temizle");
+  });
+
+  it("kartta görsel, ekleyen ve alt işlem şeridi bulunur", async () => {
+    const html = await render();
+    expect(html).toContain("w-[170px]");
+    expect(html).toContain("ATÖLYE A");
+    expect(html).toContain("Düzenle");
+    expect(html).toContain("Görüntüle");
+    expect(html).toContain("Sil");
+    expect(html).toContain("Detay →");
+    expect(html.match(/href="\/items\/1"/g)?.length).toBe(2);
+    expect(html).toContain("<form");
+  });
+
+  it("ham liste ve filtre sonucu ayrı boş durum gösterir", async () => {
+    mocks.listItems.mockResolvedValueOnce([]);
+    const empty = await render();
+    expect(empty).toContain("LOTTIE");
+    expect(empty).toContain("Henüz eşya yok.");
+    expect(empty).toContain("İlk kaydı ekle");
+
+    const filtered = await render({ q: "olmayan" });
+    expect(filtered).toContain("Filtrelerle eşleşen eşya yok.");
+    expect(filtered).toContain("Filtreleri temizle");
+  });
+});
