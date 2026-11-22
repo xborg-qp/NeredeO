@@ -1,5 +1,5 @@
 // Sade: Cihaz detayındaki “Arıza Ekle →” tetikleyicisi ortalanmış küçük paneli açar; klavyeyle de kullanılır.
-// Teknik: "use client" istemci bileşeni yapar; useState aç/kapat, useRef odak yönetimi, useEffect Escape/Tab tuzağını kurar; saf issueTriggerLabel ve issueDialogKeyAction test edilebilir mantığı taşır; form action sunucu action'ına bağlanır, sayfa içi anchor kullanılmaz.
+// Teknik: "use client" istemci bileşeni yapar; useState aç/kapat, useRef odak yönetimi, useEffect Escape/Tab tuzağını kurar ve kapanma commit edildikten sonra tetikleyiciye odak döndürür; saf issueTriggerLabel ve issueDialogKeyAction test edilebilir mantığı taşır; form action sunucu action'ına bağlanır, sayfa içi anchor kullanılmaz.
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
@@ -111,11 +111,18 @@ export default function DeviceIssuePanel({ action, submitLabel, statusOptions }:
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const restoreFocusRef = useRef(false);
 
   const close = useCallback(() => {
+    restoreFocusRef.current = true;
     setOpen(false);
-    triggerRef.current?.focus();
   }, []);
+
+  useEffect(() => {
+    if (open || !restoreFocusRef.current) return;
+    restoreFocusRef.current = false;
+    triggerRef.current?.focus();
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
