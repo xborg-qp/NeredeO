@@ -23,7 +23,10 @@ type StatusRow = { key: string; label: string };
 type Actor = { role: "USER" | "ADMIN" };
 
 const { getItem, listStatuses, getActor, adjustStockAction } = vi.hoisted(() => ({
-  getItem: vi.fn(async (_id: number): Promise<ItemRow | null> => null),
+  getItem: vi.fn(async (id: number): Promise<ItemRow | null> => {
+    void id;
+    return null;
+  }),
   listStatuses: vi.fn(async (): Promise<StatusRow[]> => []),
   getActor: vi.fn(async (): Promise<Actor | null> => null),
   adjustStockAction: vi.fn(async () => {}),

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adjustStockAction } from "@/app/actions";
 import ContributorBadge from "@/components/ContributorBadge";
-import StatusBadge from "@/components/StatusBadge";
+import { StatusBadge } from "@/components/StatusBadge";
 import StockUpdatePanel from "@/components/StockUpdatePanel";
 import { submitLabel } from "@/lib/adminAccess";
 import { getItemStatusPresentation } from "@/lib/itemStatus";
