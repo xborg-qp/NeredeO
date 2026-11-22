@@ -1,8 +1,11 @@
-// Sade: Boş durum animasyonunun dosyasını, yolunu ve istemci bileşenini doğrular.
-// Teknik: node:fs ile varlık ve bileşen kaynağı okunur; Lottie alanları tipli cast ile kontrol edilir; appPath alt klasör prefixini pinler, DOM bağımlılığı eklenmez.
+// Sade: Boş durum animasyonunun dosyasını, yolunu, istemci bileşenini ve SSR güvenliğini doğrular.
+// Teknik: node:fs ile varlık ve bileşen kaynağı okunur; Lottie alanları tipli cast ile kontrol edilir; appPath alt klasör prefixini pinler; react-dom/server bileşenin sunucuda document gerektirmeden prerender edildiğini kanıtlar.
 import { existsSync, readFileSync } from "node:fs";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { appPath } from "../lib/paths";
+import EmptyStateLottie from "./EmptyStateLottie";
 
 type LottieData = { nm: string; fr: number; op: number; layers: unknown[] };
 
@@ -16,6 +19,21 @@ describe("boş durum Lottie animasyonu", () => {
     const source = readFileSync(componentPath, "utf8");
     expect(source).toContain('"use client"');
     expect(source).toContain("loadAnimation");
+    expect(source).toContain('import("lottie-web")');
+    expect(source).not.toContain('import lottie from "lottie-web"');
+    expect(source).toContain("appPath(ANIMATION_PATH)");
+    expect(source).toContain("loop: true");
+    expect(source).toContain("setSpeed(1)");
+    expect(source).toContain("destroy()");
+    expect(source).toContain('aria-hidden="true"');
+    expect(source).toContain('h-[170px] w-[170px]');
+  });
+
+  it("sunucuda document gerektirmeden boş div olarak prerender edilir", () => {
+    const html = renderToStaticMarkup(createElement(EmptyStateLottie));
+
+    expect(html).toContain('aria-hidden="true"');
+    expect(html).toContain("h-[170px] w-[170px]");
   });
 
   it("boş durum animasyon dosyası geçerli bir Lottie", () => {

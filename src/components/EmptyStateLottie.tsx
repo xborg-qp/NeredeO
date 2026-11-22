@@ -1,9 +1,9 @@
 // Sade: Boş durumlarda gösterilen sessiz Lottie animasyonunu tarayıcıda oynatır.
-// Teknik: istemci bileşeni; useEffect içinde appPath ile JSON'u fetch eder, lottie-web svg renderer ile 1× hız ve döngü açık yükler, sökülürken destroy çağırır; hata durumunda sessizce boş kalır, sunucu çıktısı boş div'dir.
+// Teknik: istemci bileşeni; useEffect içinde appPath ile JSON'u fetch eder, lottie-web'i yalnızca tarayıcıda dynamic import ile yükler (Node 22'de navigator var olduğu için statik import SSR'da document hatası verir), svg renderer ile 1× hız ve döngü açık yükler, sökülürken destroy çağırır; hata durumunda sessizce boş kalır, sunucu çıktısı boş div'dir.
 "use client";
 
 import { useEffect, useRef } from "react";
-import lottie, { type AnimationItem } from "lottie-web";
+import type { AnimationItem } from "lottie-web";
 import { appPath } from "@/lib/paths";
 
 const ANIMATION_PATH = "/animations/deneme_animasyon.json";
@@ -23,7 +23,8 @@ export default function EmptyStateLottie({ className = "h-[170px] w-[170px]" }: 
         if (!response.ok) throw new Error("animasyon yüklenemedi");
         return response.json();
       })
-      .then((data: unknown) => {
+      .then(async (data: unknown) => {
+        const { default: lottie } = await import("lottie-web");
         if (!alive) return;
         animation = lottie.loadAnimation({
           container,
