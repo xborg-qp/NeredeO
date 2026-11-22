@@ -1,5 +1,6 @@
-// Sade: Tek cihazın detayını, uyumlu sarflarını ve arıza kayıtlarını gösterir.
-// Teknik: getDevice + getActor + can; arıza ekleme formu isProposalActor ile proposeIssueAction/createDeviceIssueAction arasında seçim yapar; durum/silme formları updateDeviceIssueStatusAction/deleteDeviceIssueAction.
+// Sade: Tek cihazın detayını ana envanterle uyumlu yol, başlık ve kompakt bilgi ızgarasıyla gösterir; uyumlu sarflar ve arıza kayıtları korunur.
+// Teknik: getDevice + getActor paralel; can/isProposalActor arıza formunu yönetir; operationalTone ACTIVE için green diğerleri için gray döner; görsel uploadUrl ile basePath'e uyarlanır; durum rozeti StatusBadge ile gösterilir.
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
@@ -9,6 +10,7 @@ import {
   updateDeviceIssueStatusAction,
 } from "@/app/actions";
 import ContributorBadge from "@/components/ContributorBadge";
+import { StatusBadge } from "@/components/StatusBadge";
 import { isProposalActor } from "@/lib/adminAccess";
 import {
   CONSUMABLE_TYPE_LABELS_FULL,
@@ -26,6 +28,19 @@ import { can, getActor } from "@/services/authorization";
 import { getDevice } from "@/services/device.service";
 
 type Search = { success?: string; error?: string };
+
+function operationalTone(status: string): "green" | "gray" {
+  return status === "ACTIVE" ? "green" : "gray";
+}
+
+function InfoField({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <dt className="text-xs text-gray-500">{label}</dt>
+      <dd className="mt-0.5">{children}</dd>
+    </div>
+  );
+}
 
 export default async function DeviceDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Search> }) {
   const { id } = await params;
@@ -46,23 +61,33 @@ export default async function DeviceDetailPage({ params, searchParams }: { param
     : createDeviceIssueAction.bind(null, device.id);
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <Link href="/devices" className="text-sm text-blue-700 hover:underline">← Cihazlara dön</Link>
-        <h1 className="text-2xl font-bold">{device.name}</h1>
-        <p className="text-gray-600">{typeLabel}</p>
-        <div className="flex flex-wrap items-center gap-2 pt-1">
-          <ContributorBadge name={device.createdBy?.displayName} avatarColor={device.createdBy?.avatarColor} label="Ekleyen" />
-          {device.approvedBy && (
-            <ContributorBadge name={device.approvedBy.displayName} avatarColor={device.approvedBy.avatarColor} label="Onaylayan" />
-          )}
-        </div>
+    <div className="space-y-4">
+      <Link href="/" className="text-sm text-blue-700 hover:underline">← Envanter</Link>
+      <div className="text-xs text-gray-500">
+        <Link href="/" className="text-blue-700 hover:underline">Envanter</Link>
+        <span className="mx-1.5 text-gray-400">›</span>
+        <Link href="/devices" className="text-blue-700 hover:underline">Cihazlar</Link>
+        <span className="mx-1.5 text-gray-400">›</span>
+        <span>{device.name}</span>
       </div>
 
       {message && <p className="rounded border border-green-200 bg-green-50 p-3 text-sm text-green-700">{message}</p>}
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
         <div className="space-y-6">
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-2xl font-bold">{device.name}</h1>
+              <StatusBadge text={operationalLabel} tone={operationalTone(device.operationalStatus)} />
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <ContributorBadge name={device.createdBy?.displayName} avatarColor={device.createdBy?.avatarColor} label="Ekleyen" />
+              {device.approvedBy && (
+                <ContributorBadge name={device.approvedBy.displayName} avatarColor={device.approvedBy.avatarColor} label="Onaylayan" />
+              )}
+            </div>
+          </div>
+
           <div className="overflow-hidden rounded-lg border bg-white">
             {device.imagePath ? (
               <img
@@ -72,21 +97,23 @@ export default async function DeviceDetailPage({ params, searchParams }: { param
                 loading="lazy"
               />
             ) : (
-              <div className="flex h-64 w-full items-center justify-center bg-gray-100 text-gray-500">Görsel eklenmemiş</div>
+              <div className="flex h-64 w-full items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-sm text-gray-500">
+                Görsel eklenmemiş
+              </div>
             )}
           </div>
 
           <section className="space-y-4 rounded-lg border bg-white p-5">
             <h2 className="text-lg font-semibold">Cihaz Bilgileri</h2>
-            <dl className="space-y-2 text-sm">
-              <div className="grid grid-cols-[160px_1fr] gap-2"><dt className="font-medium text-gray-700">Ad</dt><dd>{device.name}</dd></div>
-              <div className="grid grid-cols-[160px_1fr] gap-2"><dt className="font-medium text-gray-700">Tür</dt><dd>{typeLabel}</dd></div>
-              <div className="grid grid-cols-[160px_1fr] gap-2"><dt className="font-medium text-gray-700">Durum</dt><dd>{operationalLabel}</dd></div>
-              <div className="grid grid-cols-[160px_1fr] gap-2"><dt className="font-medium text-gray-700">Marka / Model</dt><dd>{[device.brand, device.model].filter(Boolean).join(" ") || "-"}</dd></div>
-              <div className="grid grid-cols-[160px_1fr] gap-2"><dt className="font-medium text-gray-700">Alan</dt><dd>{device.area?.name || "-"}</dd></div>
-              <div className="grid grid-cols-[160px_1fr] gap-2"><dt className="font-medium text-gray-700">Konum Notu</dt><dd>{device.locationNote || "-"}</dd></div>
-              <div className="grid grid-cols-[160px_1fr] gap-2"><dt className="font-medium text-gray-700">Özellikler</dt><dd className="whitespace-pre-wrap">{device.specifications || "-"}</dd></div>
-              <div className="grid grid-cols-[160px_1fr] gap-2"><dt className="font-medium text-gray-700">Yetenekler</dt><dd className="whitespace-pre-wrap">{device.capabilities || "-"}</dd></div>
+            <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+              <InfoField label="Tür">{typeLabel}</InfoField>
+              <InfoField label="Marka / Model">{[device.brand, device.model].filter(Boolean).join(" ") || "-"}</InfoField>
+              <InfoField label="Alan">{device.area?.name || "-"}</InfoField>
+              <InfoField label="Konum Notu">{device.locationNote || "-"}</InfoField>
+              <InfoField label="Özellikler"><span className="whitespace-pre-wrap">{device.specifications || "-"}</span></InfoField>
+              {device.capabilities && (
+                <InfoField label="Yetenekler"><span className="whitespace-pre-wrap">{device.capabilities}</span></InfoField>
+              )}
             </dl>
             {device.supportedMaterials.length > 0 && (
               <div>
