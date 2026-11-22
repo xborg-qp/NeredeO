@@ -1,9 +1,10 @@
 // Sade: Görevli hesaplarını listeler; ekleme/düzenleme/silme/kod yenileme işlemlerini sunar.
-// Teknik: listUsers(actor) + listStudentUsage(); createUserAction/updateUserAction/deleteUserAction/rotateAccessCodeAction; rol kodları ADMIN/USER üstü değişmez, ekranda getRoleLabel/ROLE_LABELS ile Türkçe basılır; öğrenci kullanım listesi sayfanın altında, yalnızca user:manage izni olan görevliye açılır.
+// Teknik: listUsers(actor) + listStudentUsage(); createUserAction/updateUserAction/deleteUserAction/rotateAccessCodeAction; rol kodları ADMIN/USER üstü değişmez, ekranda getRoleLabel/ROLE_LABELS ile Türkçe, ROLE_TONES ile renkli StatusBadge olarak basılır; öğrenci kullanım listesi sayfanın altında kartlarla, yalnızca user:manage izni olan görevliye açılır.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createUserAction, deleteUserAction, rotateAccessCodeAction, updateUserAction } from "@/app/actions";
-import { getRoleLabel, ROLE_LABELS } from "@/lib/domain";
+import { StatusBadge } from "@/components/StatusBadge";
+import { getRoleLabel, ROLE_LABELS, ROLE_TONES } from "@/lib/domain";
 import { can, getActor } from "@/services/authorization";
 import { listStudentUsage } from "@/services/student-profile.service";
 import { listUsers } from "@/services/user.service";
@@ -61,7 +62,9 @@ export default async function UsersPage({
             {users.map((user) => (
               <tr key={user.id} className="border-t">
                 <td className="p-3 font-medium">{user.displayName}</td>
-                <td className="p-3">{getRoleLabel(user.role)}</td>
+                <td className="p-3">
+                  <StatusBadge text={getRoleLabel(user.role)} tone={ROLE_TONES[user.role] ?? "gray"} />
+                </td>
                 <td className="p-3"><code className="rounded bg-gray-100 px-2 py-1 font-mono">{user.accessCode ?? "—"}</code></td>
                 <td className="p-3">{user.isActive ? "Aktif" : "Pasif"}</td>
                 <td className="p-3">
@@ -91,32 +94,18 @@ export default async function UsersPage({
       <div className="space-y-3">
         <h2 className="text-xl font-bold">Öğrenci Kullanımı</h2>
         <p className="text-sm text-gray-600">Öğrencilerin sistemi en son kullandığı zaman; yalnızca görevliler görür.</p>
-        <div className="overflow-x-auto rounded-lg border bg-white">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-left">
-              <tr>
-                <th className="p-3">Ad</th>
-                <th className="p-3">Okul No</th>
-                <th className="p-3">Sınıf</th>
-                <th className="p-3">Son Kullanım</th>
-              </tr>
-            </thead>
-            <tbody>
-              {studentUsage.map((row) => (
-                <tr key={row.id} className="border-t">
-                  <td className="p-3 font-medium">{row.displayName}</td>
-                  <td className="p-3">{row.okulNo ?? "—"}</td>
-                  <td className="p-3">{row.sinif ?? "—"}</td>
-                  <td className="p-3 text-xs text-gray-500">
-                    {row.lastUsedAt ? row.lastUsedAt.toLocaleString("tr-TR") : "—"}
-                  </td>
-                </tr>
-              ))}
-              {studentUsage.length === 0 && (
-                <tr><td className="p-4 text-gray-600" colSpan={4}>Henüz öğrenci kullanımı yok.</td></tr>
-              )}
-            </tbody>
-          </table>
+        <div className="space-y-2">
+          {studentUsage.map((row) => (
+            <div key={row.id} className="rounded-lg border bg-white p-3">
+              <p className="font-semibold">{row.displayName}</p>
+              <p className="text-sm text-gray-600">
+                {`Okul No: ${row.okulNo ?? "—"} · Sınıf: ${row.sinif ?? "—"} · Son: ${row.lastUsedAt ? row.lastUsedAt.toLocaleString("tr-TR") : "—"}`}
+              </p>
+            </div>
+          ))}
+          {studentUsage.length === 0 && (
+            <div className="rounded-lg border bg-white p-4 text-sm text-gray-600">Henüz öğrenci kullanımı yok.</div>
+          )}
         </div>
       </div>
     </div>
