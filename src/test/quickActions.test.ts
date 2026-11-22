@@ -7,13 +7,21 @@ import { describe, expect, it } from "vitest";
 const source = (relative: string) => readFileSync(path.join(process.cwd(), relative), "utf8");
 
 describe("Faz 3 Adım 3 hızlı stok ve arıza bildirimi", () => {
-  it.each([
-    ["src/app/items/[id]/page.tsx", '"ITEM"'],
-    ["src/app/consumables/[id]/page.tsx", '"CONSUMABLE"'],
-  ])("%s hızlı stok formu ve sonuç mesajı sunar", (file, entity) => {
-    const page = source(file);
+  it("eşya detayı stok panelini ITEM action'ına bağlar", () => {
+    const page = source("src/app/items/[id]/page.tsx");
+    expect(page).toContain("StockUpdatePanel");
+    expect(page).toContain('adjustStockAction.bind(null, "ITEM"');
+    expect(page).toContain("submitLabel");
+    expect(page).toContain("decisionMessage");
+    expect(page).toContain("searchParams: Promise<");
+    expect(page).not.toContain("Hızlı Stok Güncelleme");
+    expect(page).not.toMatch(/<form action=/);
+  });
+
+  it("sarf detayı hızlı stok formu ve sonuç mesajı sunar", () => {
+    const page = source("src/app/consumables/[id]/page.tsx");
     expect(page).toContain("adjustStockAction");
-    expect(page).toContain(entity);
+    expect(page).toContain('"CONSUMABLE"');
     expect(page).toContain("Hızlı Stok Güncelleme");
     expect(page).toContain('name="delta"');
     expect(page).toContain("submitLabel");
