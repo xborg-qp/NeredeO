@@ -39,7 +39,18 @@ describe("öğrenci bilgileri sayfası", () => {
     const element = await StudentProfilePage();
 
     expect(getStudentProfile).toHaveBeenCalledWith(2);
-    expect(JSON.stringify(element)).toContain("Kaydet ve Devam Et");
+    const out = JSON.stringify(element);
+    expect(out).toContain("Kaydet ve Devam Et");
+    expect(out).toContain("Okul numaranızı ve sınıfınızı girin. İkisi de isteğe bağlı.");
+    expect(out.match(/\(isteğe bağlı\)/g)?.length).toBe(2);
+    expect(out).toContain("rounded-lg border bg-white p-6 shadow-sm");
+    expect(out).toContain("grid gap-4 sm:grid-cols-2");
+    expect(out).toContain("bg-green-600");
+    expect(out).not.toContain("Örn. 1234");
+    expect(out).not.toContain("Örn. 9-A");
+    expect(out).not.toContain("bg-blue-700");
+    expect(out).toContain('"defaultValue":"123"');
+    expect(out).toContain('"defaultValue":"9-A"');
   });
 
   it("ADMIN sayfayı açamaz, taleplerine yönlendirilir", async () => {

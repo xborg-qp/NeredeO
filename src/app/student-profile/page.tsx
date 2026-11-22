@@ -16,33 +16,39 @@ export default async function StudentProfilePage() {
       <div>
         <h1 className="text-2xl font-bold">Öğrenci Bilgileri</h1>
         <p className="mt-1 text-sm text-gray-600">
-          Okul numaranızı ve sınıfınızı yazın. Bu bilgiler yalnızca görevli öğretmenler tarafından görülür; ikisi de isteğe bağlıdır.
+          Okul numaranızı ve sınıfınızı girin. İkisi de isteğe bağlı.
         </p>
       </div>
-      <form action={saveStudentProfileAction} className="space-y-4 rounded-lg border bg-white p-5">
-        <div>
-          <label className="mb-1 block text-sm font-medium" htmlFor="okulNo">Okul No</label>
-          <input
-            id="okulNo"
-            name="okulNo"
-            defaultValue={profile?.okulNo ?? ""}
-            className="w-full rounded border px-3 py-2"
-            placeholder="Örn. 1234"
-          />
+      <form action={saveStudentProfileAction} className="space-y-4 rounded-lg border bg-white p-6 shadow-sm">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-sm font-medium" htmlFor="okulNo">
+              Okul No <span className="font-normal text-gray-500">(isteğe bağlı)</span>
+            </label>
+            <input
+              id="okulNo"
+              name="okulNo"
+              defaultValue={profile?.okulNo ?? ""}
+              className="w-full rounded border px-3 py-2"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-sm font-medium" htmlFor="sinif">
+              Sınıf <span className="font-normal text-gray-500">(isteğe bağlı)</span>
+            </label>
+            <input
+              id="sinif"
+              name="sinif"
+              defaultValue={profile?.sinif ?? ""}
+              className="w-full rounded border px-3 py-2"
+            />
+          </div>
         </div>
-        <div>
-          <label className="mb-1 block text-sm font-medium" htmlFor="sinif">Sınıf</label>
-          <input
-            id="sinif"
-            name="sinif"
-            defaultValue={profile?.sinif ?? ""}
-            className="w-full rounded border px-3 py-2"
-            placeholder="Örn. 9-A"
-          />
+        <div className="mt-5 flex border-t pt-4">
+          <button type="submit" className="rounded bg-green-600 px-4 py-2 font-medium text-white hover:bg-green-700">
+            Kaydet ve Devam Et
+          </button>
         </div>
-        <button type="submit" className="rounded bg-blue-700 px-4 py-2 text-white hover:bg-blue-800">
-          Kaydet ve Devam Et
-        </button>
       </form>
     </div>
   );
