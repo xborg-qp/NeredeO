@@ -82,6 +82,14 @@ describe("ana envanter sayfası görsel düzeni", () => {
     expect(out).not.toContain("kayıt bulundu.");
   });
 
+  it("filtre değerleri değişince form yeniden mount olur", async () => {
+    // Sade: Çip veya Temizle tıklamasından sonra arama kutusu ve select'ler URL'deki değerleri gösterir.
+    // Teknik: Kontrolsüz alanların DOM'u yeniden kullanılmaması için formun React key'i aktif filtrelerden türetilir; key olmadan defaultValue güncelense bile kullanıcının yazdığı değer kalır.
+    const out = await render({ q: "masa", kind: "device" });
+
+    expect(out).toContain('"key":"q=masa&kind=device&area=&status="');
+  });
+
   it("filtre paneli ve kaldırılabilir çipler görünür", async () => {
     const out = await render({ q: "masa", kind: "device", status: "arizali" });
 

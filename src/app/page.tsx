@@ -1,5 +1,5 @@
 // Sade: Ana envanter sayfasını çizer; kayıt sayısı rozeti, katlanır filtreler, çipler, tek satır kartlar ve iki boş durum gösterir.
-// Teknik: listInventory + listAreas + listStatuses paralel okunur; presentationFor türe göre durum etiketi/renk üretir; q/area/kind/status searchParams Promise'inden filtrelenir; inventoryChips/inventoryQuery çip ve URL'leri üretir; ham entries boşsa ilk kayıt, filtre boşsa temizleme durumu seçilir; görsel yolu uploadUrl() ile basePath'e uyarlanır; EmptyStateLottie/ContributorBadge/StatusBadge kartları süsler.
+// Teknik: listInventory + listAreas + listStatuses paralel okunur; presentationFor türe göre durum etiketi/renk üretir; q/area/kind/status searchParams Promise'inden filtrelenir; inventoryChips/inventoryQuery çip ve URL'leri üretir; form key'i filtrelerden türetilerek kontrolsüz alanların aynı rota geçişinde bayat kalmaması sağlanır; ham entries boşsa ilk kayıt, filtre boşsa temizleme durumu seçilir; görsel yolu uploadUrl() ile basePath'e uyarlanır; EmptyStateLottie/ContributorBadge/StatusBadge kartları süsler.
 import Link from "next/link";
 import ContributorBadge from "@/components/ContributorBadge";
 import EmptyStateLottie from "@/components/EmptyStateLottie";
@@ -92,7 +92,7 @@ export default async function HomePage({
         </span>
       </div>
 
-      <form className="rounded-lg border bg-white p-4">
+      <form key={`q=${q}&kind=${kind}&area=${area}&status=${status}`} className="rounded-lg border bg-white p-4">
         <input name="q" defaultValue={q} placeholder="Ara (ad, tür, marka, model...)" className="w-full rounded border px-3 py-2" />
         <details className="mt-3 border-t pt-3">
           <summary className="cursor-pointer text-sm font-medium text-gray-700">Filtreler ▾</summary>
