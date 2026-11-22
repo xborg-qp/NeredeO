@@ -10,7 +10,7 @@ describe("Faz 3 Adım 3 hızlı stok ve arıza bildirimi", () => {
   it("eşya detayı stok panelini ITEM action'ına bağlar", () => {
     const page = source("src/app/items/[id]/page.tsx");
     expect(page).toContain("StockUpdatePanel");
-    expect(page).toContain('adjustStockAction.bind(null, "ITEM"');
+    expect(page).toContain('adjustStockAction.bind(null, "ITEM", item.id)');
     expect(page).toContain("submitLabel");
     expect(page).toContain("decisionMessage");
     expect(page).toContain("searchParams: Promise<");

@@ -15,7 +15,7 @@ import { listStatuses } from "@/services/admin.service";
 import { getActor } from "@/services/authorization";
 import { getItem } from "@/services/item.service";
 
-type Search = { success?: string; error?: string };
+type Search = { success?: string; error?: string; stock?: string };
 
 function InfoRow({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -28,13 +28,13 @@ function InfoRow({ label, children }: { label: string; children: ReactNode }) {
 
 export default async function ItemDetailPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Search> }) {
   const { id } = await params;
-  const { success, error } = await searchParams;
+  const { success, error, stock } = await searchParams;
   const itemId = Number(id);
   if (!Number.isInteger(itemId) || itemId <= 0) notFound();
 
   const [item, statuses, actor] = await Promise.all([getItem(itemId), listStatuses(), getActor()]);
   if (!item) notFound();
-  const message = decisionMessage(success) ?? decisionMessage(error);
+  const message = decisionMessage(success) ?? decisionMessage(error) ?? (stock ? decisionMessage("stock") : null);
 
   const statusLabels = Object.fromEntries(statuses.map((s) => [s.key, s.label]));
   const presentation = getItemStatusPresentation(item.status, item.quantityAvailable, item.quantityTotal, statusLabels);

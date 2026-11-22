@@ -107,10 +107,10 @@ describe("eşya detayı görsel düzeni", () => {
     expect(out).not.toContain("Hızlı Stok Güncelleme");
   });
 
-  it("success mesajı yolun altında gösterilir", async () => {
+  it("stock sorgu anahtarı mesajı yolun altında gösterilir", async () => {
     const element = await ItemDetailPage({
       params: Promise.resolve({ id: "7" }),
-      searchParams: Promise.resolve({ success: "stock" }),
+      searchParams: Promise.resolve({ stock: "1" }),
     });
 
     expect(JSON.stringify(element)).toContain("Stok güncellendi.");

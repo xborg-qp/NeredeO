@@ -246,10 +246,10 @@ describe("eşya detayı görsel düzeni", () => {
     expect(out).not.toContain("Hızlı Stok Güncelleme");
   });
 
-  it("success mesajı yolun altında gösterilir", async () => {
+  it("stock sorgu anahtarı mesajı yolun altında gösterilir", async () => {
     const element = await ItemDetailPage({
       params: Promise.resolve({ id: "7" }),
-      searchParams: Promise.resolve({ success: "stock" }),
+      searchParams: Promise.resolve({ stock: "1" }),
     });
 
     expect(JSON.stringify(element)).toContain("Stok güncellendi.");
@@ -277,7 +277,7 @@ describe("eşya detayı görsel düzeni", () => {
 });
 ```
 
-`src/test/quickActions.test.ts` dosyasındaki `it.each([...])` bloğunu (satırlar 10–23) iki ayrı testle değiştir: eşya testi `StockUpdatePanel`, `adjustStockAction.bind(null, "ITEM"`, `submitLabel`, `decisionMessage`, `searchParams: Promise<` arar ve `Hızlı Stok Güncelleme` / `<form action=` içermediğini doğrular; sarf testi mevcut `"CONSUMABLE"` beklentilerini korur.
+`src/test/quickActions.test.ts` dosyasındaki `it.each([...])` bloğunu (satırlar 10–23) iki ayrı testle değiştir: eşya testi `StockUpdatePanel`, `adjustStockAction.bind(null, "ITEM", item.id)`, `submitLabel`, `decisionMessage`, `searchParams: Promise<` arar ve `Hızlı Stok Güncelleme` / `<form action=` içermediğini doğrular; sarf testi mevcut `"CONSUMABLE"` beklentilerini korur.
 
 - [x] **Step 2: Run tests to verify they fail**
 
@@ -353,3 +353,13 @@ git commit -m "docs: mark item detail design as approved"
 - Tip kontrolü `StatusBadge` için named import gerektirdi; yeni lint uyarısı gelmemesi için mock parametresi `void id;` ile kullanıldı.
 - Doğrulama: `npm test` 40 dosya / 290 test, `tsc` temiz, `lint` 0 hata / 12 mevcut uyarı, `build` başarılı.
 - Canlı smoke: `/` 200, `/items` 200, `/login` 200, `/items/1` 404 (boş DB). Geçici kayıtla `/items/1` 200; `← Envanter`, `Envanter › Eşyalar`, `Stok güncelle →`, `object-contain`, kategori/konum/açıklama ve `4 / 6` görüldü; `Hızlı Stok Güncelleme` ve `object-cover` yoktu. Geçici kayıt silindi, `Item` sayısı 0. Panel açılış etkileşimi tarayıcıda değil bileşen testiyle doğrulandı.
+
+## Kod incelemesi sonrası düzeltmeler
+
+Taze inceleyici kritik bulgu vermedi; üç önemli bulgu giderildi:
+
+1. **Klavye erişimi:** panel açılınca odak artık dialog'a taşınıyor; Escape kapatıyor, Tab/Shift+Tab dialog içinde döngü yapıyor, `Kapat` odak tetikleyiciye döndürüyor. Kararlar saf `dialogKeyAction` ile test ediliyor.
+2. **Test gerçek davranışa bağlandı:** kaynak metin kontrolleri yerine açık/kapalı durumun gerçek HTML çıktısı, saf adet/Escape hesaplayıcıları ve `item.id` ile bağlanan action denetleniyor. Ayrıca sıfır farkta gönderim düğmesi devre dışı.
+3. **Mesaj anahtarı:** action admin'i `?stock=1` adresine yönlendiriyordu; sayfa artık bu anahtarı okuyup “Stok güncellendi.” mesajını gösteriyor. Test artık action'ın gerçek anahtarını kullanıyor.
+
+Yeniden doğrulama: `npm test` 40 dosya / 293 test, `tsc` temiz, `lint` 0 hata / 12 mevcut uyarı, `build` başarılı.
