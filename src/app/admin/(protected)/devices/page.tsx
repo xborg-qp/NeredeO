@@ -1,5 +1,5 @@
-// Sade: Sade: Cihazları yönetim listesinde gösterir; silme düğmesi sunar.
-// Teknik: Teknik: assertAdminAccess; listDevices; deleteDeviceAction; küçük görsel uploadUrl ile; arıza sayısı ve durum rozeti.
+// Sade: Cihazları yönetim listesinde gösterir; silme düğmesi sunar.
+// Teknik: assertAdminAccess; listDevices; deleteDeviceAction; küçük görsel uploadUrl ile; arıza sayısı ve durum rozeti.
 import Link from "next/link";
 import { deleteDeviceAction } from "@/app/actions";
 import ContributorBadge from "@/components/ContributorBadge";

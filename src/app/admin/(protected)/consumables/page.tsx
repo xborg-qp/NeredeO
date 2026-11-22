@@ -1,5 +1,5 @@
-// Sade: Sade: Sarfları yönetim listesinde gösterir; silme düğmesi sunar.
-// Teknik: Teknik: assertAdminAccess; listConsumables; deleteConsumableAction; düzenleme/ekleme bağlantıları; ?error sorgusu.
+// Sade: Sarfları yönetim listesinde gösterir; silme düğmesi sunar.
+// Teknik: assertAdminAccess; listConsumables; deleteConsumableAction; düzenleme/ekleme bağlantıları; ?error sorgusu.
 import Link from "next/link";
 import { deleteConsumableAction } from "@/app/actions";
 import ContributorBadge from "@/components/ContributorBadge";

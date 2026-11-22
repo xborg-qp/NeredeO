@@ -1,5 +1,5 @@
 // Sade: Dağınık action dosyalarını tek kapıda toplar; eski import yolları bozulmaz.
-// Teknik: barrel dosyası, export * ile auth/item/device/consumable/admin/user/request/approval action'larını yeniden dışa aktarır; \"use server\" yönergesi yok, gerçek yönerge her alt dosyada.
+// Teknik: barrel dosyası, export * ile auth/item/device/consumable/admin/user/request/approval action'larını yeniden dışa aktarır; "use server" yönergesi yok, gerçek yönerge her alt dosyada.
 /** Geriye uyumlu barrel: tüm action'lar ince adaptörlere bölündü. */
 export * from "./actions/auth.actions";
 export * from "./actions/item.actions";

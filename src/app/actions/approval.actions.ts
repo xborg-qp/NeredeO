@@ -1,5 +1,5 @@
 // Sade: Öğretmenin Onayla / Reddet düğmelerini talebe uygular; sonucu onay sayfasına bildirir.
-// Teknik: iki fonksiyon da requireActor(\"approval:manage\") kapısından geçer; approveChangeRequest/rejectChangeRequest servisini çağırır; runAction hataları ?error= yapar; revalidateRequestSurfaces talep ve pano sayfalarını tazeler; red notu formdan str() ile okunur.
+// Teknik: iki fonksiyon da requireActor("approval:manage") kapısından geçer; approveChangeRequest/rejectChangeRequest servisini çağırır; runAction hataları ?error= yapar; revalidateRequestSurfaces talep ve pano sayfalarını tazeler; red notu formdan str() ile okunur.
 "use server";
 
 import { redirect } from "next/navigation";

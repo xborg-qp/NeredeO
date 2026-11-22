@@ -1,5 +1,5 @@
 // Sade: Cihazları tipe ve aramaya göre süzüp kartlarla gösterir; çalışma durumu ve açık arızayı rozetler.
-// Teknik: DEVICE_TYPE_FILTERS anahtarları sekme olur; listDevices({type, search}) çağrılır; aktif filtre \"ALL\" değilse gizli type alanı arama formuna taşınır; getLabel kısa/uzun tip etiketlerini seçer; uploadUrl görseli basePath'e uyarlar.
+// Teknik: DEVICE_TYPE_FILTERS anahtarları sekme olur; listDevices({type, search}) çağrılır; aktif filtre "ALL" değilse gizli type alanı arama formuna taşınır; getLabel kısa/uzun tip etiketlerini seçer; uploadUrl görseli basePath'e uyarlar.
 import Link from "next/link";
 import ContributorBadge from "@/components/ContributorBadge";
 import { StatusBadge } from "@/components/StatusBadge";

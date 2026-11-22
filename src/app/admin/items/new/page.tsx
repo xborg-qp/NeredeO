@@ -1,5 +1,5 @@
-// Sade: Sade: Yeni eşya ekleme formunu açar.
-// Teknik: Teknik: listAreas/listStatuses seçenekleri; ImageCropUpload ile kırpılmış görsel yüklenir; role göre createItemAction/proposeItemAction bağlanır.
+// Sade: Yeni eşya ekleme formunu açar.
+// Teknik: listAreas/listStatuses seçenekleri; ImageCropUpload ile kırpılmış görsel yüklenir; role göre createItemAction/proposeItemAction bağlanır.
 import Link from "next/link";
 import { createItemAction, proposeItemAction } from "@/app/actions";
 import ImageCropUpload from "@/components/ImageCropUpload";

@@ -31,7 +31,7 @@ describe("updateItem görsel temizliği", () => {
     vi.clearAllMocks();
   });
 
-  async function addItem(name: string, imagePath: string) {
+  async function addItem(name: string, imagePath: string | null) {
     const area = await db.client.area.create({ data: { name: `Alan ${name}` } });
     areaId = area.id;
     return db.client.item.create({ data: { name, areaId: area.id, imagePath } });
@@ -63,5 +63,14 @@ describe("updateItem görsel temizliği", () => {
     expect(deleteUploadFile).toHaveBeenCalledTimes(1);
     expect(deleteUploadFile).toHaveBeenCalledWith("/uploads/eski.png");
     expect((await db.client.item.findUniqueOrThrow({ where: { id: item.id } })).imagePath).toBeNull();
+  });
+
+  it("mevcut görsel yoksa silme çağrısı yapmaz", async () => {
+    const item = await addItem("Fotoğrafsız eşya", null);
+
+    await updateItem(item.id, { name: "Yeni ad" }, db.client);
+
+    expect(deleteUploadFile).not.toHaveBeenCalled();
+    expect((await db.client.item.findUniqueOrThrow({ where: { id: item.id } })).name).toBe("Yeni ad");
   });
 });

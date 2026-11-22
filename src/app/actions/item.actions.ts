@@ -1,5 +1,5 @@
 // Sade: Eşya formlarının düğmelerini yönetir; öğrenciyse talebe çevirir, öğretmense doğrudan kaydeder.
-// Teknik: inventoryActor(\"item:manage\") propose bayrağını verir; true ise request.actions'taki propose*Action'a devreder; aksi halde imageFromForm ile resmi yükler, item.service'i çağırır; runAction hataları ?error= sorgusuna çevirir; revalidateItemSurfaces ilgili sayfaları tazeler.
+// Teknik: inventoryActor("item:manage") propose bayrağını verir; true ise request.actions'taki propose*Action'a devreder; aksi halde imageFromForm ile resmi yükler, item.service'i çağırır; runAction hataları ?error= sorgusuna çevirir; revalidateItemSurfaces ilgili sayfaları tazeler.
 "use server";
 
 import { redirect } from "next/navigation";

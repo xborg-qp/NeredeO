@@ -1,5 +1,5 @@
-// Sade: Sade: Atölye alanlarını listeler; ekleme ve silme formlarını sunar.
-// Teknik: Teknik: assertAdminAccess kapısı; listAreas; createAreaAction/deleteAreaAction; ?ok ve ?error sorgularını gösterir.
+// Sade: Atölye alanlarını listeler; ekleme ve silme formlarını sunar.
+// Teknik: assertAdminAccess kapısı; listAreas; createAreaAction/deleteAreaAction; ?ok ve ?error sorgularını gösterir.
 import { prisma } from "@/lib/prisma";
 import { createAreaAction, deleteAreaAction } from "@/app/actions";
 

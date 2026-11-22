@@ -1,5 +1,5 @@
-// Sade: Sade: Yönetim bölümünün sol menüsünü kurar; giriş yoksa login sayfasına yönlendirir.
-// Teknik: Teknik: getActor + can("admin:access") menü gruplarını belirler; isProposalActor öğrenciye sadece "Onaya Gönder" bağlantılarını gösterir; /admin alt sayfalarını sarar.
+// Sade: Yönetim bölümünün sol menüsünü kurar; giriş yoksa login sayfasına yönlendirir.
+// Teknik: getActor + can("admin:access") menü gruplarını belirler; isProposalActor öğrenciye sadece "Onaya Gönder" bağlantılarını gösterir; /admin alt sayfalarını sarar.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isProposalActor } from "@/lib/adminAccess";

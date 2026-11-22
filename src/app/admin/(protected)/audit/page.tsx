@@ -1,5 +1,5 @@
-// Sade: Sade: Onay geçmişini ve kişi bazlı katkıları denetim ekranında gösterir.
-// Teknik: Teknik: listAuditRequests + listPersonContributions + listUsers; reviewerId/requesterId/entity/status filtreleri; requestSummary ve statusPresentation ile okunur özet; ContributorBadge.
+// Sade: Onay geçmişini ve kişi bazlı katkıları denetim ekranında gösterir.
+// Teknik: listAuditRequests + listPersonContributions + listUsers; reviewerId/requesterId/entity/status filtreleri; requestSummary ve statusPresentation ile okunur özet; ContributorBadge.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import ContributorBadge from "@/components/ContributorBadge";

@@ -1,5 +1,5 @@
-// Sade: Sade: Öğrencinin kendi taleplerini listeler ve iptal etmesini sağlar.
-// Teknik: Teknik: getActor + listMyRequests; cancelRequestAction; requestSummary/statusPresentation/decisionMessage ile okunur özet; giriş yoksa login sayfasına.
+// Sade: Öğrencinin kendi taleplerini listeler ve iptal etmesini sağlar.
+// Teknik: getActor + listMyRequests; cancelRequestAction; requestSummary/statusPresentation/decisionMessage ile okunur özet; giriş yoksa login sayfasına.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cancelRequestAction } from "@/app/actions";

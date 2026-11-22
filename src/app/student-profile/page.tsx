@@ -1,9 +1,7 @@
-// Sade: Öğrenciye ilk girişte okul numarası ve sınıfını sormanın küçük sayfasıdır; ad soyad sorulmaz.
-// Teknik: getActor + canOpenStudentProfile kapısı yalnızca USER'ı geçirir; cookies() tarayıcı anahtarını okur, getStudentProfile eksik alanları kontrol eder; anahtar var ve iki alan doluysa /requests'e yönlendirir; form saveStudentProfileAction'a bağlanır.
-import { cookies } from "next/headers";
+// Sade: Öğrencinin okul numarasını ve sınıfını yazdığı küçük sayfa; ad soyad sorulmaz, menü linkiyle her zaman düzenlenebilir.
+// Teknik: getActor + canOpenStudentProfile kapısı yalnızca USER'ı geçirir; getStudentProfile mevcut değerleri forma doldurur; "bir kez sorulma" kuralı giriş action'ındaki çerez anahtarıyla uygulanır, bu sayfa anahtara bakmaz; form saveStudentProfileAction'a bağlanır.
 import { redirect } from "next/navigation";
 import { saveStudentProfileAction } from "@/app/actions/student-profile.actions";
-import { STUDENT_PROFILE_COOKIE } from "@/lib/student-profile-cookie";
 import { getActor } from "@/services/authorization";
 import { canOpenStudentProfile, getStudentProfile } from "@/services/student-profile.service";
 
@@ -12,8 +10,6 @@ export default async function StudentProfilePage() {
   if (!actor || !canOpenStudentProfile(actor)) redirect("/requests");
 
   const profile = await getStudentProfile(actor.id);
-  const alreadyPrompted = (await cookies()).has(STUDENT_PROFILE_COOKIE);
-  if (alreadyPrompted && profile?.okulNo && profile?.sinif) redirect("/requests");
 
   return (
     <div className="mx-auto max-w-lg space-y-4">

@@ -1,5 +1,5 @@
 // Sade: Tüm sayfaların ortak iskeletini kurar; üst menüyü giriş durumuna ve Rolle göre şekillendirir.
-// Teknik: getActor + can(\"admin:access\") yönetim kapısını belirler; admin bekleyen talep sayısını listPendingRequests ile alır; isProposalActor öğrenciye \"Onaya Gönder\" bağlantılarını gösterir; logoutAction formu çıkış yapar; metadata tarayıcı başlığını ayarlar.
+// Teknik: getActor + can("admin:access") yönetim kapısını belirler; admin bekleyen talep sayısını listPendingRequests ile alır; isProposalActor öğrenciye "Onaya Gönder" bağlantılarını gösterir; logoutAction formu çıkış yapar; metadata tarayıcı başlığını ayarlar.
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";

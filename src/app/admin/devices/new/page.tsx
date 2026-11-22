@@ -1,5 +1,5 @@
-// Sade: Sade: Yeni cihaz ekleme formunu açar.
-// Teknik: Teknik: listAreas ve listConsumables seçenekleri besler; role göre proposeDeviceAction/createDeviceAction bağlanır; submitLabel butonu etiketler.
+// Sade: Yeni cihaz ekleme formunu açar.
+// Teknik: listAreas ve listConsumables seçenekleri besler; role göre proposeDeviceAction/createDeviceAction bağlanır; submitLabel butonu etiketler.
 import { createDeviceAction, proposeDeviceAction } from "@/app/actions";
 import DeviceForm from "@/components/DeviceForm";
 import { isProposalActor, submitLabel } from "@/lib/adminAccess";

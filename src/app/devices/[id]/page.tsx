@@ -1,5 +1,5 @@
-// Sade: Sade: Tek cihazın detayını, uyumlu sarflarını ve arıza kayıtlarını gösterir.
-// Teknik: Teknik: getDevice + getActor + can; arıza ekleme formu isProposalActor ile proposeIssueAction/createDeviceIssueAction arasında seçim yapar; durum/silme formları updateDeviceIssueStatusAction/deleteDeviceIssueAction.
+// Sade: Tek cihazın detayını, uyumlu sarflarını ve arıza kayıtlarını gösterir.
+// Teknik: getDevice + getActor + can; arıza ekleme formu isProposalActor ile proposeIssueAction/createDeviceIssueAction arasında seçim yapar; durum/silme formları updateDeviceIssueStatusAction/deleteDeviceIssueAction.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {

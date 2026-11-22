@@ -1,5 +1,5 @@
 // Sade: Tek eşyanın detayını gösterir; hızlı stok güncelleme formunu role göre etiketler.
-// Teknik: params/searchParams Promise'inden id ve mesaj anahtarları okunur; getItem+listStatuses+getActor paralel; decisionMessage success/error mesajını çevirir; submitLabel öğrenciye \"Onaya Gönder\", öğretmene \"Güncelle\" verir; adjustStockAction \"ITEM\" ile bağlanır; görsel uploadUrl ile basePath'e uyarlanır.
+// Teknik: params/searchParams Promise'inden id ve mesaj anahtarları okunur; getItem+listStatuses+getActor paralel; decisionMessage success/error mesajını çevirir; submitLabel öğrenciye "Onaya Gönder", öğretmene "Güncelle" verir; adjustStockAction "ITEM" ile bağlanır; görsel uploadUrl ile basePath'e uyarlanır.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adjustStockAction } from "@/app/actions";

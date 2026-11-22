@@ -1,9 +1,11 @@
 // Sade: Giriş formundan gelen şifreyi veya erişim kodunu doğrular, oturum çerezini açar; çıkışta kapatır.
-// Teknik: superAdminLoginAction ilk yönetici şifresini, accessCodeLoginAction NRD kodunu kullanır; USER girişinde oturum açılmadan önce touchStudentUsage ile son kullanımı yazar; zaten girişliyse role göre yönlendirir; hata ?error=... sorgusuna döner; USER /requests, ADMIN ve SUPER_ADMIN /admin.
+// Teknik: superAdminLoginAction ilk yönetici şifresini, accessCodeLoginAction NRD kodunu kullanır; USER girişinde oturum açılmadan önce touchStudentUsage ile son kullanımı yazar; tarayıcı anahtarı yoksa ilk girişte /student-profile'a, varsa /requests'e yönlendirir; ADMIN/SUPER_ADMIN /admin; hata ?error=... sorgusuna döner.
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { clearSessionCookie, createSessionCookie } from "@/lib/auth";
+import { STUDENT_PROFILE_COOKIE } from "@/lib/student-profile-cookie";
 import { getActor } from "@/services/authorization";
 import { isServiceError } from "@/services/errors";
 import * as userService from "@/services/user.service";
@@ -36,6 +38,7 @@ export async function accessCodeLoginAction(formData: FormData) {
   if (!user) redirect("/login?error=code");
   if (user.role === "USER") await touchStudentUsage(user.id);
   await createSessionCookie(user.id);
+  if (user.role === "USER" && !(await cookies()).has(STUDENT_PROFILE_COOKIE)) redirect("/student-profile");
   redirect(user.role === "USER" ? "/requests" : "/admin");
 }
 

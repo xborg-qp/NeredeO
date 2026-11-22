@@ -1,5 +1,5 @@
 // Sade: Action adaptörlerinin yetki ve yönlendirme sözleşmesini korur.
-// Teknik: Prisma importu yasak; vi.mock ile servisler taklit edilir; REDIRECT fırlatılarak yönlendirme hedefleri doğrulanır.
+// Teknik: Prisma importu yasak; vi.mock ile servisler ve next/headers taklit edilir (çerez anahtarı var sayılır); REDIRECT fırlatılarak yönlendirme hedefleri doğrulanır.
 import { readFileSync } from "fs";
 import path from "path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -46,6 +46,7 @@ const deleteUser = vi.fn(async () => {});
 
 vi.mock("next/cache", () => ({ revalidatePath: (...args: unknown[]) => revalidatePath(...args) }));
 vi.mock("next/navigation", () => ({ redirect: (url: string) => navigate(url) }));
+vi.mock("next/headers", () => ({ cookies: vi.fn(async () => ({ has: () => true })) }));
 vi.mock("@/lib/auth", () => ({ createSessionCookie, clearSessionCookie }));
 vi.mock("@/services/authorization", () => ({
   getActor,

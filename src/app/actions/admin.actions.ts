@@ -1,5 +1,5 @@
 // Sade: Alan/durum ekleme-silme ve ana yönetici şifresi değiştirme düğmelerini yönetir.
-// Teknik: changePasswordAction \"super:manage\" ister, servis hata kodu döndürürse ?pwdError= ile geri yönlendirir, başarıda createSessionCookie ile oturumu tazeler; alan/durum işlemleri adminActor(\"catalog:manage\") kapısından geçer; hepsi revalidateCatalogSurfaces çağırır.
+// Teknik: changePasswordAction "super:manage" ister, servis hata kodu döndürürse ?pwdError= ile geri yönlendirir, başarıda createSessionCookie ile oturumu tazeler; alan/durum işlemleri adminActor("catalog:manage") kapısından geçer; hepsi revalidateCatalogSurfaces çağırır.
 "use server";
 
 import { redirect } from "next/navigation";

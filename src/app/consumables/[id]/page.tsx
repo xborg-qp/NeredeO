@@ -1,5 +1,5 @@
-// Sade: Sade: Tek sarfın detayını ve bağlı cihazları gösterir; hızlı stok formu sunar.
-// Teknik: Teknik: getConsumable + getActor; adjustStockAction("CONSUMABLE", id) forma bağlanır; submitLabel öğrenciye "Onaya Gönder" verir; uploadUrl görseli uyarlar.
+// Sade: Tek sarfın detayını ve bağlı cihazları gösterir; hızlı stok formu sunar.
+// Teknik: getConsumable + getActor; adjustStockAction("CONSUMABLE", id) forma bağlanır; submitLabel öğrenciye "Onaya Gönder" verir; uploadUrl görseli uyarlar.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adjustStockAction } from "@/app/actions";

@@ -1,5 +1,5 @@
-// Sade: Sade: Yüklenen resimleri tarayıcıya güvenli biçimde sunar.
-// Teknik: Teknik: runtime="nodejs", dynamic="force-dynamic"; getUploadsBaseDir + isWithinBaseDir ile klasör dışına çıkış engellenir; uzantıya göre Content-Type; path parameter segmentleri decode edilir.
+// Sade: Yüklenen resimleri tarayıcıya güvenli biçimde sunar.
+// Teknik: runtime="nodejs", dynamic="force-dynamic"; getUploadsBaseDir + isWithinBaseDir ile klasör dışına çıkış engellenir; uzantıya göre Content-Type; path parameter segmentleri decode edilir.
 import { promises as fs } from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";

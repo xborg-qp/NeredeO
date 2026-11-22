@@ -1,5 +1,5 @@
-// Sade: Sade: Ana yönetici şifresini değiştirme formunu sunar.
-// Teknik: Teknik: changePasswordAction; currentPassword/newPassword/confirmPassword alanları; ?pwdError ve ?pwdOk sorgu mesajları.
+// Sade: Ana yönetici şifresini değiştirme formunu sunar.
+// Teknik: changePasswordAction; currentPassword/newPassword/confirmPassword alanları; ?pwdError ve ?pwdOk sorgu mesajları.
 import { changePasswordAction } from "@/app/actions";
 import { redirect } from "next/navigation";
 import { can, getActor } from "@/services/authorization";

@@ -1,5 +1,5 @@
-// Sade: Sade: Bekleyen talepleri onaylama/reddetme için listeler.
-// Teknik: Teknik: assertAdminAccess; listPendingRequests; approveRequestAction/rejectRequestAction formları; requestSummary + uploadUrl ile görsel önizleme; StatusBadge.
+// Sade: Bekleyen talepleri onaylama/reddetme için listeler.
+// Teknik: assertAdminAccess; listPendingRequests; approveRequestAction/rejectRequestAction formları; requestSummary + uploadUrl ile görsel önizleme; StatusBadge.
 import Link from "next/link";
 import { approveRequestAction, rejectRequestAction } from "@/app/actions";
 import { StatusBadge } from "@/components/StatusBadge";

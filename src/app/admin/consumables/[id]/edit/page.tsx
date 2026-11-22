@@ -1,5 +1,5 @@
-// Sade: Sade: Mevcut sarf kaydını düzenleme formunda açar.
-// Teknik: Teknik: params idsinden getConsumable ve listDevices okunur; isProposalActor güncelle/önere action seçimini belirler; submitLabel buton yazısını ayarlar.
+// Sade: Mevcut sarf kaydını düzenleme formunda açar.
+// Teknik: params idsinden getConsumable ve listDevices okunur; isProposalActor güncelle/önere action seçimini belirler; submitLabel buton yazısını ayarlar.
 import { notFound } from "next/navigation";
 import { proposeConsumableUpdateAction, updateConsumableAction } from "@/app/actions";
 import ConsumableForm from "@/components/ConsumableForm";

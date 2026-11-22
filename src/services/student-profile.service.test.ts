@@ -38,6 +38,25 @@ describe("öğrenci kullanım alanları", () => {
     expect(rows.find((row) => row.id === admin.id)?.lastUsedAt).toBeNull();
   });
 
+  it("touchStudentUsage zamanı şimdiye yakın yazar ve eski değeri ilerletir", async () => {
+    const student = await db.client.user.create({ data: { role: "USER", displayName: "Öğrenci" } });
+    const before = Date.now();
+
+    await touchStudentUsage(student.id, db.client);
+    const first = (await db.client.user.findUniqueOrThrow({ where: { id: student.id } })).lastUsedAt;
+    expect(first).toBeInstanceOf(Date);
+    if (!first) throw new Error("Son kullanım zamanı yazılmadı");
+    expect(first.getTime()).toBeGreaterThanOrEqual(before);
+    expect(first.getTime()).toBeLessThanOrEqual(Date.now());
+
+    const old = new Date("2020-01-01T00:00:00.000Z");
+    await db.client.user.update({ where: { id: student.id }, data: { lastUsedAt: old } });
+    await touchStudentUsage(student.id, db.client);
+    const second = (await db.client.user.findUniqueOrThrow({ where: { id: student.id } })).lastUsedAt;
+    if (!second) throw new Error("İkinci son kullanım zamanı yazılmadı");
+    expect(second.getTime()).toBeGreaterThan(old.getTime());
+  });
+
   it("canOpenStudentProfile yalnızca USER için açılır", () => {
     expect(canOpenStudentProfile({ role: "USER" })).toBe(true);
     expect(canOpenStudentProfile({ role: "ADMIN" })).toBe(false);

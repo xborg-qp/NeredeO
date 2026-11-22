@@ -1,5 +1,5 @@
-// Sade: Sade: Mevcut cihazı düzenleme formunda açar.
-// Teknik: Teknik: getDevice + listAreas + listConsumables paralel okunur; uyumlu sarf ve malzeme etiketi seçimleri hazırlanır; isProposalActor action seçer.
+// Sade: Mevcut cihazı düzenleme formunda açar.
+// Teknik: getDevice + listAreas + listConsumables paralel okunur; uyumlu sarf ve malzeme etiketi seçimleri hazırlanır; isProposalActor action seçer.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { proposeDeviceUpdateAction, updateDeviceAction } from "@/app/actions";

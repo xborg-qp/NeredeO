@@ -1,5 +1,5 @@
-// Sade: Sade: Mevcut eşyayı düzenleme formunda açar; görsel değiştirme ve kaldırma imkânı verir.
-// Teknik: Teknik: getItem + listAreas + listStatuses okunur; ImageCropUpload mevcut görseli uploadUrl ile alır; isProposalActor proposeItemUpdateAction/updateItemAction seçer.
+// Sade: Mevcut eşyayı düzenleme formunda açar; görsel değiştirme ve kaldırma imkânı verir.
+// Teknik: getItem + listAreas + listStatuses okunur; ImageCropUpload mevcut görseli uploadUrl ile alır; isProposalActor proposeItemUpdateAction/updateItemAction seçer.
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { proposeItemUpdateAction, updateItemAction } from "@/app/actions";

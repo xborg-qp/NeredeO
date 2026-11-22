@@ -1,5 +1,5 @@
-// Sade: Sade: Görevli hesaplarını listeler; ekleme/düzenleme/silme/kod yenileme işlemlerini sunar.
-// Teknik: Teknik: listUsers(actor) + listStudentUsage(); createUserAction/updateUserAction/deleteUserAction/rotateAccessCodeAction; rol kodları ADMIN/USER üstü değişmez, ekranda getRoleLabel/ROLE_LABELS ile Türkçe basılır; öğrenci kullanım listesi sayfanın altında, yalnızca user:manage izni olan görevliye açılır.
+// Sade: Görevli hesaplarını listeler; ekleme/düzenleme/silme/kod yenileme işlemlerini sunar.
+// Teknik: listUsers(actor) + listStudentUsage(); createUserAction/updateUserAction/deleteUserAction/rotateAccessCodeAction; rol kodları ADMIN/USER üstü değişmez, ekranda getRoleLabel/ROLE_LABELS ile Türkçe basılır; öğrenci kullanım listesi sayfanın altında, yalnızca user:manage izni olan görevliye açılır.
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createUserAction, deleteUserAction, rotateAccessCodeAction, updateUserAction } from "@/app/actions";

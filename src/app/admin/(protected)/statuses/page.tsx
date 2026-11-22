@@ -1,5 +1,5 @@
-// Sade: Sade: Eşya durumlarını listeler; ekleme ve silme formlarını sunar.
-// Teknik: Teknik: assertAdminAccess; listStatuses; createStatusAction/deleteStatusAction; durum anahtarı sunucuda slugifyKey ile üretilir.
+// Sade: Eşya durumlarını listeler; ekleme ve silme formlarını sunar.
+// Teknik: assertAdminAccess; listStatuses; createStatusAction/deleteStatusAction; durum anahtarı sunucuda slugifyKey ile üretilir.
 import { prisma } from "@/lib/prisma";
 import { createStatusAction, deleteStatusAction } from "@/app/actions";
 

@@ -1,5 +1,5 @@
 // Sade: Cihaz ve arıza formlarının düğmelerini yönetir; öğrenciyse talebe çevirir, öğretmense doğrudan kaydeder.
-// Teknik: deviceFormData formu servis girişine indirger; inventoryActor propose bayrağıyla proposeDevice*/proposeIssueAction'a devreder; create/update/deleteDevice görsel yükler ve revalidateDeviceSurfaces çağırır; arıza (issue) ekleme/durum/silme ayrı fonksiyonlar, ikisi requireActor(\"device:manage\") ister.
+// Teknik: deviceFormData formu servis girişine indirger; inventoryActor propose bayrağıyla proposeDevice*/proposeIssueAction'a devreder; create/update/deleteDevice görsel yükler ve revalidateDeviceSurfaces çağırır; arıza (issue) ekleme/durum/silme ayrı fonksiyonlar, ikisi requireActor("device:manage") ister.
 "use server";
 
 import { redirect } from "next/navigation";

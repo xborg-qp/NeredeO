@@ -1,5 +1,5 @@
-// Sade: Sade: Yönetim panosunu özet sayılarla gösterir.
-// Teknik: Teknik: getAdminDashboard ile eşya/cihaz/sarf/alan/durum/açık arıza sayıları; yeni ekleme bağlantıları; ?error sorgusu.
+// Sade: Yönetim panosunu özet sayılarla gösterir.
+// Teknik: getAdminDashboard ile eşya/cihaz/sarf/alan/durum/açık arıza sayıları; yeni ekleme bağlantıları; ?error sorgusu.
 import Link from "next/link";
 import { deleteItemAction } from "@/app/actions";
 import ContributorBadge from "@/components/ContributorBadge";

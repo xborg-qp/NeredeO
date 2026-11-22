@@ -11,7 +11,7 @@
 **Spec:** `docs/superpowers/specs/2026-11-22-ogrenci-son-kullanim-design.md`
 **Ek spec (Task 7):** `docs/superpowers/specs/2026-11-22-gorsel-temizligi-design.md`
 
-> İlerleme (2026-11-22): Task 1–7'nin 42 uygulama adımı tamamlandı. Git sonradan kuruldu; 7 ayrı Commit adımı yerine tek kök commit atıldı (`46f8057`, `main`). Doğrulama: 29 test dosyası / 235 test geçti, `npx tsc --noEmit --incremental false` çıktısız. Ayrıntı: `docs/superpowers/sdd/2026-11-22-ogrenci-son-kullanim/progress.md`.
+> İlerleme (2026-11-22): Task 1–7'nin 42 uygulama adımı tamamlandı. Git sonradan kuruldu; 7 ayrı Commit adımı yerine tek kök commit atıldı (`main`). Bağımsız kod incelemesinin iki Önemli bulgusu kullanıcı kararıyla düzeltildi: ilk USER girişinde form anahtar yoksa açılıyor, `/student-profile` her zaman düzenlemeye açık. Doğrulama: 31 test dosyası / 244 test geçti, `npx tsc --noEmit --incremental false` çıktısız. Ayrıntı: `docs/superpowers/sdd/2026-11-22-ogrenci-son-kullanim/progress.md`.
 
 ## Global Constraints
 

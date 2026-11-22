@@ -1,5 +1,5 @@
-// Sade: Sade: Yeni sarf ekleme formunu açar.
-// Teknik: Teknik: listDevices cihaz seçimini besler; öğrenciyse proposeConsumableAction, öğretmense createConsumableAction bağlanır; submitLabel "Onaya Gönder"/"Kaydet" seçer.
+// Sade: Yeni sarf ekleme formunu açar.
+// Teknik: listDevices cihaz seçimini besler; öğrenciyse proposeConsumableAction, öğretmense createConsumableAction bağlanır; submitLabel "Onaya Gönder"/"Kaydet" seçer.
 import { createConsumableAction, proposeConsumableAction } from "@/app/actions";
 import ConsumableForm from "@/components/ConsumableForm";
 import { isProposalActor, submitLabel } from "@/lib/adminAccess";

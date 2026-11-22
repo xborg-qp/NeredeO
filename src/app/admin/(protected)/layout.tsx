@@ -1,5 +1,5 @@
-// Sade: Sade: Yönetim alt sayfalarını öğrenciye kapatır.
-// Teknik: Teknik: getActor + assertAdminAccess(actor); yetki yoksa /requests yönlendirmesi fırlatır; sadece children döner.
+// Sade: Yönetim alt sayfalarını öğrenciye kapatır.
+// Teknik: getActor + assertAdminAccess(actor); yetki yoksa /requests yönlendirmesi fırlatır; sadece children döner.
 import { assertAdminAccess } from "@/lib/adminAccess";
 import { getActor } from "@/services/authorization";
 
