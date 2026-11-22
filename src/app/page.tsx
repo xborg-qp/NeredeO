@@ -94,44 +94,48 @@ export default async function HomePage({
 
       <form key={`q=${q}&kind=${kind}&area=${area}&status=${status}`} className="rounded-lg border bg-white p-4">
         <input name="q" defaultValue={q} placeholder="Ara (ad, tür, marka, model...)" className="w-full rounded border px-3 py-2" />
-        <details className="mt-3 border-t pt-3">
-          <summary className="cursor-pointer text-sm font-medium text-gray-700">Filtreler ▾</summary>
-          <div className="mt-3 grid gap-3 md:grid-cols-3">
-            <select name="kind" defaultValue={kind} className="rounded border px-3 py-2">
-              <option value="">Tüm Türler</option>
-              <option value="item">Eşyalar</option>
-              <option value="device">Cihazlar</option>
-              <option value="consumable">Sarf Malzemeler</option>
-            </select>
-            <select name="area" defaultValue={area} className="rounded border px-3 py-2">
-              <option value="">Tüm Alanlar</option>
-              {areas.map((a) => (<option key={a.id} value={a.name}>{a.name}</option>))}
-            </select>
-            <select name="status" defaultValue={status} className="rounded border px-3 py-2">
-              <option value="">Tüm Durumlar</option>
-              <option value="arizali">Arızalı / Sorunlu</option>
-              <option value="stok_yok">Stok yok</option>
-              <option value="uyari">Kayıp / Bakımda</option>
-              <option value="aktif">Aktif / Stokta</option>
-            </select>
-          </div>
-          <div className="mt-3 flex gap-2">
-            <button className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Filtrele</button>
-            <Link href="/" className="rounded border px-4 py-2 hover:bg-gray-50">Temizle</Link>
-          </div>
-        </details>
-      </form>
+        <div className="mt-3 border-t pt-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <details>
+              <summary className="cursor-pointer text-sm font-medium text-gray-700">Filtrele ▾</summary>
+              <div className="mt-3 grid gap-3 md:grid-cols-3">
+                <select name="kind" defaultValue={kind} className="rounded border px-3 py-2">
+                  <option value="">Tüm Türler</option>
+                  <option value="item">Eşyalar</option>
+                  <option value="device">Cihazlar</option>
+                  <option value="consumable">Sarf Malzemeler</option>
+                </select>
+                <select name="area" defaultValue={area} className="rounded border px-3 py-2">
+                  <option value="">Tüm Alanlar</option>
+                  {areas.map((a) => (<option key={a.id} value={a.name}>{a.name}</option>))}
+                </select>
+                <select name="status" defaultValue={status} className="rounded border px-3 py-2">
+                  <option value="">Tüm Durumlar</option>
+                  <option value="arizali">Arızalı / Sorunlu</option>
+                  <option value="stok_yok">Stok yok</option>
+                  <option value="uyari">Kayıp / Bakımda</option>
+                  <option value="aktif">Aktif / Stokta</option>
+                </select>
+              </div>
+              <div className="mt-3 flex gap-2">
+                <button className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Uygula</button>
+                <Link href="/" className="rounded border px-4 py-2 hover:bg-gray-50">Temizle</Link>
+              </div>
+            </details>
 
-      {chips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          {chips.map((chip) => (
-            <Link key={chip.key} href={chip.href} className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs text-blue-700">
-              {chip.label} ×
-            </Link>
-          ))}
-          <Link href={inventoryQuery(EMPTY_FILTERS)} className="text-sm text-gray-600 underline">Temizle</Link>
+            {chips.length > 0 && (
+              <div className="mt-1 flex flex-wrap items-center gap-2">
+                {chips.map((chip) => (
+                  <Link key={chip.key} href={chip.href} className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs text-blue-700">
+                    {chip.label} ×
+                  </Link>
+                ))}
+                <Link href={inventoryQuery(EMPTY_FILTERS)} className="text-sm text-gray-600 underline">Temizle</Link>
+              </div>
+            )}
+          </div>
         </div>
-      )}
+      </form>
 
       {unified.length === 0 ? (
         <div className="rounded-lg border bg-white p-8 text-center">

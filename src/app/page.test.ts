@@ -91,14 +91,16 @@ describe("ana envanter sayfası görsel düzeni", () => {
   });
 
   it("filtre paneli ve kaldırılabilir çipler görünür", async () => {
-    const out = await render({ q: "masa", kind: "device", status: "arizali" });
+    const html = await renderHtml({ q: "masa", status: "arizali" });
+    const form = html.slice(html.indexOf("<form"), html.indexOf("</form>"));
 
-    expect(out).toContain('"type":"details"');
-    expect(out).toContain("Filtreler");
-    expect(out).toContain("Arama: masa");
-    expect(out).toContain("Arızalı / Sorunlu");
-    expect(out).toContain('"href":"/?q=masa&status=arizali"');
-    expect(out).toContain('"href":"/"');
+    expect(html).toContain("Filtrele ▾");
+    expect(html).not.toContain('>Filtreler ▾<');
+    expect(form).toContain("Uygula");
+    expect(form).toContain("Arama: masa");
+    expect(form).toContain("Arızalı / Sorunlu");
+    expect(form).toContain('href="/?q=masa'); // q çipi kendi parametresini kaldırır
+    expect(html.slice(html.indexOf("</form>"))).not.toContain("Arama: masa");
   });
 
   it("kayıtlar tek satırlık büyük kartlarla çizilir", async () => {
