@@ -23,6 +23,7 @@ public/uploads/*
 !public/uploads/.gitkeep
 
 # Araç dosyaları
+scripts/dev/.run/
 *.tsbuildinfo
 .DS_Store
 npm-debug.log*
