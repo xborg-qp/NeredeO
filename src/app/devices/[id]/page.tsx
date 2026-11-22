@@ -1,5 +1,5 @@
-// Sade: Tek cihazın detayını ana envanterle uyumlu yol, başlık ve kompakt bilgi ızgarasıyla gösterir; uyumlu sarflar ve arıza kayıtları korunur.
-// Teknik: getDevice + getActor paralel; can/isProposalActor arıza formunu yönetir; operationalTone ACTIVE için green diğerleri için gray döner; görsel uploadUrl ile basePath'e uyarlanır; durum rozeti StatusBadge ile gösterilir.
+// Sade: Tek cihazın detayını ana envanterle uyumlu yol, başlık, arıza kartı ve sarf kartıyla gösterir; boş durumlar kesikli kutudur.
+// Teknik: getDevice + getActor paralel; operationalTone/issueTone/stockTone ve stockLabel durum rozetlerini besler; DeviceIssuePanel action, submitLabel ve statusOptions alır; görsel uploadUrl ile basePath'e uyarlanır.
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,6 +10,7 @@ import {
   updateDeviceIssueStatusAction,
 } from "@/app/actions";
 import ContributorBadge from "@/components/ContributorBadge";
+import DeviceIssuePanel from "@/components/DeviceIssuePanel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { isProposalActor } from "@/lib/adminAccess";
 import {
@@ -33,6 +34,22 @@ function operationalTone(status: string): "green" | "gray" {
   return status === "ACTIVE" ? "green" : "gray";
 }
 
+function issueTone(status: string): "red" | "yellow" | "gray" {
+  if (status === "OPEN") return "red";
+  if (status === "IN_PROGRESS") return "yellow";
+  return "gray";
+}
+
+function stockTone(quantity: number): "green" | "red" {
+  return quantity >= 5 ? "green" : "red";
+}
+
+function stockLabel(quantity: number): string {
+  if (quantity <= 0) return "Stok yok";
+  if (quantity < 5) return `Stok ${quantity} · az`;
+  return `Stok ${quantity}`;
+}
+
 function InfoField({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
@@ -50,7 +67,7 @@ export default async function DeviceDetailPage({ params, searchParams }: { param
 
   const [device, actor] = await Promise.all([getDevice(deviceId), getActor()]);
   if (!device) notFound();
-  const admin = can(actor, "admin:access");
+  const admin = actor !== null && can(actor, "admin:access");
   const proposal = isProposalActor(actor);
   const message = decisionMessage(success) ?? decisionMessage(error);
 
@@ -59,6 +76,12 @@ export default async function DeviceDetailPage({ params, searchParams }: { param
   const addIssue = proposal
     ? proposeIssueAction.bind(null, device.id)
     : createDeviceIssueAction.bind(null, device.id);
+  const submitLabel = proposal ? "Arıza Bildir" : "Arıza Ekle";
+  const statusOptions = [...DEVICE_ISSUE_STATUSES].map((key) => ({
+    value: key,
+    label: getLabel(ISSUE_STATUS_LABELS, key, key),
+  }));
+  const openIssueCount = device.issues.filter((issue) => issue.status === "OPEN").length;
 
   return (
     <div className="space-y-4">
@@ -130,17 +153,26 @@ export default async function DeviceDetailPage({ params, searchParams }: { param
           </section>
 
           <section className="space-y-4 rounded-lg border bg-white p-5">
-            <h2 className="text-lg font-semibold">Arıza Takibi</h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-lg font-semibold">Arıza Takibi</h2>
+                {openIssueCount > 0 && <StatusBadge text={`Açık arıza: ${openIssueCount}`} tone="red" />}
+              </div>
+              {actor && <DeviceIssuePanel action={addIssue} submitLabel={submitLabel} statusOptions={statusOptions} />}
+            </div>
             {device.issues.length === 0 ? (
-              <p className="text-sm text-gray-600">Kayıtlı arıza yok.</p>
+              <div className="flex items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-sm text-gray-500">
+                Kayıtlı arıza yok.
+              </div>
             ) : (
               <ul className="space-y-3">
                 {device.issues.map((issue) => (
-                  <li key={issue.id} className="rounded border p-3">
+                  <li key={issue.id} className="rounded-lg border border-gray-200 bg-gray-50 p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-medium">{issue.title}</span>
-                      <span className="text-xs text-gray-600">
-                        {getLabel(ISSUE_STATUS_LABELS, issue.status, issue.status)} · {issue.createdAt.toLocaleDateString("tr-TR")}
+                      <span className="flex flex-wrap items-center gap-2 text-xs text-gray-600">
+                        <StatusBadge text={getLabel(ISSUE_STATUS_LABELS, issue.status, issue.status)} tone={issueTone(issue.status)} />
+                        <span>{issue.createdAt.toLocaleDateString("tr-TR")}</span>
                       </span>
                     </div>
                     {issue.description && <p className="mt-1 whitespace-pre-wrap text-sm text-gray-700">{issue.description}</p>}
@@ -148,8 +180,8 @@ export default async function DeviceDetailPage({ params, searchParams }: { param
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         <form action={updateDeviceIssueStatusAction.bind(null, issue.id, device.id)} className="flex items-center gap-2">
                           <select name="status" defaultValue={issue.status} className="rounded border px-2 py-1 text-sm">
-                            {[...DEVICE_ISSUE_STATUSES].map((key) => (
-                              <option key={key} value={key}>{getLabel(ISSUE_STATUS_LABELS, key, key)}</option>
+                            {statusOptions.map((option) => (
+                              <option key={option.value} value={option.value}>{option.label}</option>
                             ))}
                           </select>
                           <button className="rounded bg-blue-600 px-3 py-1 text-sm text-white hover:bg-blue-700">Güncelle</button>
@@ -163,20 +195,6 @@ export default async function DeviceDetailPage({ params, searchParams }: { param
                 ))}
               </ul>
             )}
-            {actor && (
-              <form action={addIssue} className="grid gap-3 border-t pt-4 md:grid-cols-3">
-                <input name="title" required placeholder="Arıza başlığı" className="rounded border px-3 py-2 md:col-span-2" />
-                <select name="status" defaultValue="OPEN" className="rounded border px-3 py-2">
-                  {[...DEVICE_ISSUE_STATUSES].map((key) => (
-                    <option key={key} value={key}>{getLabel(ISSUE_STATUS_LABELS, key, key)}</option>
-                  ))}
-                </select>
-                <input name="description" placeholder="Açıklama (opsiyonel)" className="rounded border px-3 py-2 md:col-span-2" />
-                <button className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">
-                  {proposal ? "Arıza Bildir" : "Arıza Ekle"}
-                </button>
-              </form>
-            )}
           </section>
         </div>
 
@@ -186,11 +204,13 @@ export default async function DeviceDetailPage({ params, searchParams }: { param
             Doğrudan tanımlı sarflar ile desteklenen malzeme etiketleri eşleşen stoklar gösterilir.
           </p>
           {device.compatibleConsumables.length === 0 ? (
-            <p className="text-sm text-gray-600">Bu cihaz için uyumlu sarf malzemesi bulunamadı.</p>
+            <div className="flex items-center justify-center rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-sm text-gray-500">
+              Uyumlu sarf yok.
+            </div>
           ) : (
             <ul className="space-y-3">
               {device.compatibleConsumables.map((consumable) => (
-                <li key={consumable.id} className="rounded border p-3">
+                <li key={consumable.id} className="rounded-lg border border-gray-200 bg-gray-50 p-3">
                   <Link href={`/consumables/${consumable.id}`} className="font-medium text-blue-700 hover:underline">
                     {consumable.name}
                   </Link>
@@ -199,10 +219,12 @@ export default async function DeviceDetailPage({ params, searchParams }: { param
                     {getLabel(CONSUMABLE_UNIT_LABELS, consumable.unit, consumable.unit)}
                     {consumable.materialTag ? ` · ${getLabel(MATERIAL_TAG_LABELS, consumable.materialTag, consumable.materialTag)}` : ""}
                   </p>
-                  <p className="text-sm text-gray-600">Stok: {consumable.stockQty}</p>
-                  {consumable.color && (
-                    <span className="mt-1 inline-block h-4 w-4 rounded border border-gray-300 align-middle" style={{ backgroundColor: consumable.color }} title={consumable.color} />
-                  )}
+                  <div className="mt-2 flex flex-wrap items-center gap-2">
+                    <StatusBadge text={stockLabel(consumable.stockQty)} tone={stockTone(consumable.stockQty)} />
+                    {consumable.color && (
+                      <span className="inline-block h-4 w-4 rounded border border-gray-300 align-middle" style={{ backgroundColor: consumable.color }} title={consumable.color} />
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>

@@ -1,5 +1,5 @@
-// Sade: Cihaz detayının yeni yol, başlık, bilgi ızgarası ve boş görsel düzenini doğrular.
-// Teknik: Servisler, action'lar ve notFound vi.hoisted ile taklit edilir; next/link <a> üretir; sayfa doğrudan çağrılıp JSON.stringify ve renderToStaticMarkup çıktısı incelenir; ortak fixture ve render yardımcıları sonraki testlere açıktır.
+// Sade: Cihaz detayının yol, başlık, arıza kartı, sarf kartı ve boş durum düzenini doğrular.
+// Teknik: Servisler, action'lar, arıza paneli ve notFound taklit edilir; next/link <a> üretir; sayfa doğrudan çağrılıp JSON.stringify ve renderToStaticMarkup çıktısı incelenir; ortak fixture ve render yardımcıları kullanılır.
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -81,6 +81,17 @@ vi.mock("@/app/actions", () => ({
   proposeIssueAction,
   updateDeviceIssueStatusAction,
 }));
+vi.mock("@/components/DeviceIssuePanel", async () => {
+  const { createElement } = await import("react");
+  return {
+    default: ({ submitLabel, statusOptions }: { submitLabel: string; statusOptions: readonly { value: string; label: string }[] }) =>
+      createElement(
+        "div",
+        null,
+        `PANEL:${submitLabel}:${statusOptions.map((option) => `${option.value}=${option.label}`).join(",")}`
+      ),
+  };
+});
 
 import DeviceDetailPage from "./page";
 
@@ -166,8 +177,8 @@ describe("cihaz detayı yolu ve bilgi düzeni", () => {
 
     const html = await renderHtml();
     expect(html).toContain("Pasif / Kullanılmıyor");
-    expect(html).toContain("bg-gray-100");
-    expect(html).not.toContain("bg-green-100");
+    expect(html).toMatch(/<h1[^>]*>Ender 3 Pro<\/h1><span[^>]*bg-gray-100/);
+    expect(html).not.toMatch(/<h1[^>]*>Ender 3 Pro<\/h1><span[^>]*bg-green-100/);
   });
 
   it("bilinmeyen operasyonel durum gri ton ve ham etiketle gösterilir", async () => {
@@ -205,15 +216,133 @@ describe("cihaz detayı yolu ve bilgi düzeni", () => {
     expect(out).not.toContain("Onaylayan");
   });
 
-  it("mevcut arıza ve sarf bölümleri korunur", async () => {
+  it("arıza ve sarf bölümleri korunur", async () => {
     const out = await render();
 
     expect(out).toContain("Arıza Takibi");
-    expect(out).toContain("Nozzle tıkanıklığı");
     expect(out).toContain("Uyumlu Sarf Malzemeleri");
-    expect(out).toContain("PLA Filament");
     expect(getDevice).toHaveBeenCalledWith(7);
-    expect(getActor).toHaveBeenCalledTimes(1);
+  });
+
+  it("açık arıza sayacı ve arıza durum rozetleri gösterilir", async () => {
+    getDevice.mockResolvedValue({
+      ...device,
+      issues: [
+        ...device.issues,
+        { id: 12, title: "Besleme sorunu", description: null, status: "IN_PROGRESS", createdAt: new Date("2026-11-21T10:00:00Z") },
+      ],
+    });
+
+    const html = await renderHtml();
+
+    expect(html).toContain("Açık arıza: 1");
+    expect(html).toMatch(/<span class="[^"]*bg-red-100[^"]*">Açık<\/span>/);
+    expect(html).toMatch(/<span class="[^"]*bg-yellow-100[^"]*">İşlemde<\/span>/);
+  });
+
+  it("panel durum seçenekleri ISSUE_STATUS_LABELS sırasıyla üretilir", async () => {
+    const html = await renderHtml();
+
+    expect(html).toContain("PANEL:Arıza Ekle:OPEN=Açık,IN_PROGRESS=İşlemde,RESOLVED=Çözüldü");
+  });
+
+  it("bilinmeyen arıza durumu gri ton ve ham değerle gösterilir", async () => {
+    getDevice.mockResolvedValue({ ...device, issues: [{ ...device.issues[0], status: "BILINMEYEN" }] });
+
+    const html = await renderHtml();
+
+    expect(html).toMatch(/<span class="[^"]*bg-gray-100[^"]*">BILINMEYEN<\/span>/);
+    expect(html).not.toContain("Açık arıza:");
+  });
+
+  it("arıza yoksa sayac ve liste yerine kesikli boş kutu gösterilir", async () => {
+    getDevice.mockResolvedValue({ ...device, issues: [] });
+
+    const html = await renderHtml();
+
+    expect(html).not.toContain("Açık arıza:");
+    expect(html).toContain("Kayıtlı arıza yok.");
+    expect(html).toContain("border-dashed");
+    expect(html).toContain("PANEL:Arıza Ekle:");
+  });
+
+  it("öneri aktörü panel metnini Arıza Bildir olarak görür", async () => {
+    isProposalActor.mockReturnValue(true);
+
+    const html = await renderHtml();
+
+    expect(html).toContain("PANEL:Arıza Bildir:OPEN=Açık,IN_PROGRESS=İşlemde,RESOLVED=Çözüldü");
+    expect(html).not.toContain("PANEL:Arıza Ekle:");
+  });
+
+  it("admin arıza güncelleme ve silme formlarını görür", async () => {
+    const html = await renderHtml();
+
+    expect(html).toContain("Güncelle");
+    expect(html).toContain("Sil");
+    expect(html).toContain('name="status"');
+  });
+
+  it("aktör yoksa panel ve admin formları görünmez", async () => {
+    getActor.mockResolvedValue(null);
+    can.mockReturnValue(true);
+
+    const html = await renderHtml();
+
+    expect(html).not.toContain("PANEL:");
+    expect(html).not.toContain("Güncelle");
+    expect(html).not.toContain("Sil");
+  });
+
+  it("stok 12 ise yeşil Stok 12 rozeti gösterilir", async () => {
+    getDevice.mockResolvedValue({
+      ...device,
+      compatibleConsumables: [{ ...device.compatibleConsumables[0], stockQty: 12 }],
+    });
+
+    const html = await renderHtml();
+
+    expect(html).toMatch(/<span class="[^"]*bg-green-100[^"]*">Stok 12<\/span>/);
+  });
+
+  it("stok 4 ise kırmızı Stok 4 · az rozeti gösterilir", async () => {
+    getDevice.mockResolvedValue({
+      ...device,
+      compatibleConsumables: [{ ...device.compatibleConsumables[0], stockQty: 4 }],
+    });
+
+    const html = await renderHtml();
+
+    expect(html).toMatch(/<span class="[^"]*bg-red-100[^"]*">Stok 4 · az<\/span>/);
+  });
+
+  it("stok 0 ise kırmızı Stok yok rozeti gösterilir", async () => {
+    getDevice.mockResolvedValue({
+      ...device,
+      compatibleConsumables: [{ ...device.compatibleConsumables[0], stockQty: 0 }],
+    });
+
+    const html = await renderHtml();
+
+    expect(html).toMatch(/<span class="[^"]*bg-red-100[^"]*">Stok yok<\/span>/);
+    expect(html).not.toContain("Stok 0");
+  });
+
+  it("uyumlu sarf yoksa kesikli boş kutu gösterilir", async () => {
+    getDevice.mockResolvedValue({ ...device, compatibleConsumables: [] });
+
+    const html = await renderHtml();
+
+    expect(html).toContain("Uyumlu sarf yok.");
+    expect(html).toContain("border-dashed");
+    expect(html).not.toContain("PLA Filament");
+  });
+
+  it("arıza ve sarf satırları yumuşak kutu sınıfını kullanır", async () => {
+    const html = await renderHtml();
+
+    expect(html).toMatch(/<li class="rounded-lg border border-gray-200 bg-gray-50 p-3">[^]*?Nozzle tıkanıklığı/);
+    expect(html).toMatch(/<li class="rounded-lg border border-gray-200 bg-gray-50 p-3">[^]*?PLA Filament/);
   });
 
   it("pending mesajı yolun altında görünür", async () => {
