@@ -11,7 +11,7 @@ Ana envanter (`/`), eşya detayı (`/items/[id]`) ve öğrenci formu yeni tasar�
 1. **Başlık (seçenek 3):** her iki sayfada üstte küçük `← Envanter` bağı; ardından `Eşyalar` / `Cihazlar` başlığı ve kısa açıklama; sağda mavi `n kayıt` rozeti. Ayrı “n eşya bulundu.” satırı kalkar.
 2. **Filtreler (seçenek 2):** arama her zaman açık; diğer alanlar `Filtrele ▾` panelinde. Eşyalarda yalnızca `Alan`; cihazlarda `Tür` ve `Alan` select'leri + `Uygula` düğmesi. Seçili `q` / `area` / `type` değerleri çip olarak görünür, tek tıkla kendi parametresini kaldırır; `Temizle` tümünü sıfırlar. Cihazlardaki eski üst tür sekmeleri (Tümü, Bilgisayar, …) tamamen kaldırılır; tür filtresi panelin içine taşınır.
 3. **Kartlar (seçenek 2):** 3 sütun ızgara yerine dikey `space-y-3` liste. Her kart: solda 170 px görsel (`uploadUrl` ile, yoksa “Fotoğraf eklenmedi”), sağda üstte `ALAN` (cihazlarda `TÜR · ALAN`), kalın ad, altında kısa açıklama, en sağda `Ekleyen` rozeti. Alt `border-t` şeridinde solda durum rozeti, sağda `Detay →`. Cihazlarda açık arıza varsa ikinci rozet durum rozetinin yanında durur.
-4. **Boş durum (seçenek 2):** aynı `EmptyStateLottie` animasyonu. Ham liste boşsa “Henüz eşya/c ihaz yok.” + ilk kaydı ekleme bağlantısı (`/admin/items/new`, `/admin/devices/new`); filtre sonucu boşsa “Filtrelerle eşleşen eşya/c ihaz yok.” + `Filtreleri temizle`.
+4. **Boş durum (seçenek 2):** aynı `EmptyStateLottie` animasyonu. Ham liste boşsa “Henüz eşya yok.” / “Henüz cihaz yok.” + ilk kaydı ekleme bağlantısı (`/admin/items/new`, `/admin/devices/new`); filtre sonucu boşsa “Filtrelerle eşleşen eşya yok.” / “Filtrelerle eşleşen cihaz yok.” + `Filtreleri temizle`.
 
 ## Hedef dışı
 
