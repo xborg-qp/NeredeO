@@ -33,7 +33,7 @@ export default async function RootLayout({
               <Link href="/" className="hover:underline">Envanter</Link>
               <Link href="/devices" className="hover:underline">Cihazlar</Link>
               <Link href="/items" className="hover:underline">Eşyalar</Link>
-              {actor && <Link href="/requests" className="hover:underline">Taleplerim</Link>}
+              {proposing && <Link href="/requests" className="hover:underline">Taleplerim</Link>}
               {proposing && <Link href="/student-profile" className="hover:underline">Öğrenci Bilgilerim</Link>}
               {proposing && (
                 <>

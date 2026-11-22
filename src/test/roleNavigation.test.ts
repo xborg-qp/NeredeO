@@ -22,6 +22,8 @@ describe("Faz 3 Adım 3 rol navigasyonu ve rota kapıları", () => {
   it("üst menü USER'a Taleplerim ve öneri linkleri, yöneticiye bekleyen talep sayısı gösterir", () => {
     const layout = source("src/app/layout.tsx");
     expect(layout).toContain('href="/requests"');
+    expect(layout).toMatch(/\{\s*proposing\s*&&\s*<Link[^>]*href="\/requests"/);
+    expect(layout).not.toMatch(/\{\s*actor\s*&&\s*<Link[^>]*href="\/requests"/);
     expect(layout).toContain("Taleplerim");
     expect(layout).toContain("Onaya Gönder");
     expect(layout).toContain("/admin/items/new");
