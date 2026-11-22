@@ -64,8 +64,22 @@ describe("cihaz arıza paneli", () => {
     expect(html).toContain('name="description"');
     expect(html).toContain('name="status"');
     expect(html).toContain('<option value="OPEN">Açık</option>');
-    expect(html).toContain("Arıza Ekle");
+    expect(html).toMatch(/<button[^>]*type="submit"[^>]*>Arıza Ekle<\/button>/);
     expect(html).toContain("Kapat");
     expect(html).not.toContain("href=\"#\"");
+  });
+
+  it("açıklama alanı opsiyonel olduğu için required taşımaz", () => {
+    const html = renderToStaticMarkup(
+      createElement(DeviceIssuePanelDialog, {
+        ...props,
+        onClose: () => {},
+      })
+    );
+    const descriptionTag = html.match(/<textarea\b[^>]*name="description"[^>]*>/)?.[0] ?? "";
+
+    expect(descriptionTag).toMatch(/^<textarea\b/);
+    expect(descriptionTag).not.toMatch(/\brequired\b/);
+    expect(descriptionTag).toContain('placeholder="Açıklama (opsiyonel)"');
   });
 });

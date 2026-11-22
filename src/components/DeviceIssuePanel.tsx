@@ -67,7 +67,7 @@ export function DeviceIssuePanelDialog({
             Açıklama
             <textarea
               name="description"
-              required
+              placeholder="Açıklama (opsiyonel)"
               rows={3}
               className="mt-1 w-full rounded border border-gray-300 px-2 py-1.5 text-sm"
             />

@@ -183,7 +183,7 @@ Expected: FAIL — yeni assertion'lar henüz karşılanmıyor.
 Run: `npx vitest run src/app/devices/[id]/page.test.ts`
 Expected: PASS.
 Run: `npm test`
-Expected: PASS (43 dosya, mevcut test sayısı + yeni testler).
+Expected: PASS (45 dosya, mevcut test sayısı + yeni testler).
 
 - [ ] **Step 5: Commit**
 
@@ -245,7 +245,7 @@ Task 4 (2026-11-23) — tam doğrulama ve kayıt. Task 1–3 kapsamı tamamland�
 | Kapı | Komut | Sonuç |
 |---|---|---|
 | 1 | `npm test` | PASS — 45 dosya / 340 test, 0 başarısız |
-| 2 | `npx tsc --noEmit --incremental false` | PASS — çıktı yok, exit 0 |
+| 2 | `npx tsc --noEmit --incremental false` | PASS — tsc tanılama çıktısı yok (npm notice satırları var), exit 0 |
 | 3 | `npm run lint` | PASS — 0 hata, 12 uyarı (mevcut taban); yeni uyarı yok |
 | 4 | `npm run build` | PASS — Next.js 16.4.6 (Turbopack), 21 statik sayfa, exit 0 |
 

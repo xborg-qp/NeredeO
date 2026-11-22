@@ -166,8 +166,8 @@ describe("cihaz detayı yolu ve bilgi düzeni", () => {
     expect(html).toContain("Cihazlar");
     expect(html).not.toContain("Cihazlara dön");
     expect(html).toContain("Aktif / Kullanımda");
-    expect(html).toContain("bg-green-100");
-    expect(html).not.toContain('class="text-gray-600"');
+    expect(html).toMatch(/<h1[^>]*>Ender 3 Pro<\/h1><span[^>]*bg-green-100/);
+    expect(html).not.toContain('<p class="text-gray-600">3D FDM Yazıcı</p>');
     expect(html).toContain("Ekleyen");
     expect(html).toContain("Onaylayan");
   });
@@ -187,6 +187,7 @@ describe("cihaz detayı yolu ve bilgi düzeni", () => {
     const html = await renderHtml();
     expect(html).toContain("BILINMEYEN");
     expect(html).toContain("bg-gray-100");
+    expect(html).not.toMatch(/<h1[^>]*>Ender 3 Pro<\/h1><span[^>]*bg-green-100/);
   });
 
   it("bilgi ızgarası Tür satırını taşır, Ad ve Durum satırlarını taşımaz", async () => {
@@ -196,8 +197,18 @@ describe("cihaz detayı yolu ve bilgi düzeni", () => {
     expect(html).toContain(">Tür</dt>");
     expect(html).toContain("3D FDM Yazıcı");
     expect(html).toContain("Atölye");
+    expect(html).toContain(">Yetenekler</dt>");
     expect(html).not.toContain(">Ad</dt>");
     expect(html).not.toContain(">Durum</dt>");
+  });
+
+  it("yetenekler yoksa Yetenekler satırı gösterilmez", async () => {
+    getDevice.mockResolvedValue({ ...device, capabilities: null });
+
+    const html = await renderHtml();
+
+    expect(html).not.toContain(">Yetenekler</dt>");
+    expect(html).toContain(">Tür</dt>");
   });
 
   it("görsel yoksa kesikli kutu gösterilir", async () => {
@@ -264,7 +275,7 @@ describe("cihaz detayı yolu ve bilgi düzeni", () => {
     expect(html).not.toContain("Açık arıza:");
   });
 
-  it("arıza yoksa sayac ve liste yerine kesikli boş kutu gösterilir", async () => {
+  it("arıza yoksa sayaç ve liste yerine kesikli boş kutu gösterilir", async () => {
     getDevice.mockResolvedValue({ ...device, issues: [] });
 
     const html = await renderHtml();
