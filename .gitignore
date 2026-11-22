@@ -1,0 +1,28 @@
+# Sade: Git'in görmezden geleceği dosyaları listeler; sırlar ve üretilmiş çıktılar asla commit edilmez.
+# Teknik: node_modules/.next/dist/.cache derlenmiş çıktı; .env ve .env.* gerçek sırlar (yalnızca .env.example saklanır); *.db yerel veritabanı; public/uploads yüklenen görseller; *.tsbuildinfo derleyici önbelleği.
+
+# Bağımlılıklar ve üretim çıktıları
+node_modules/
+.next/
+dist/
+build/
+out/
+.cache/
+
+# Gerçek ortam ayarları — yalnızca örnek şablon saklanır
+.env
+.env.*
+!.env.example
+
+# Yerel veritabanı ve yüklenen görseller
+*.db
+*.db-journal
+prisma/*.db
+prisma/*.db-journal
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Araç dosyaları
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*

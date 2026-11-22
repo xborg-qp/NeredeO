@@ -1,0 +1,195 @@
+// Sade: Veritabanının (kalıcı defterin) tablolarını ve birbirleriyle nasıl bağlandığını tarif eder.
+// Teknik: Prisma şeması; SQLite kullanılır, bağlantı DATABASE_URL'den gelir. "native" hedefi Windows'ta otomatik Windows motorunu üretir; elle "windows" eklemeye gerek yok.
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "debian-openssl-1.1.x", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Area {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String?
+  items       Item[]
+  devices     Device[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Status {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  label     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  role         String // SUPER_ADMIN | ADMIN | USER
+  displayName  String
+  passwordHash String? // yalnızca SUPER_ADMIN (scrypt)
+  accessCode   String?  @unique // ADMIN/USER için açık/okunabilir NRD-XXXX-XXXX
+  isActive     Boolean  @default(true)
+  avatarColor  String   @default("#3B82F6")
+  lastUsedAt   DateTime?
+  okulNo       String?
+  sinif        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions            Session[]
+  createdItems        Item[]          @relation("ItemCreatedBy")
+  approvedItems       Item[]          @relation("ItemApprovedBy")
+  createdDevices      Device[]        @relation("DeviceCreatedBy")
+  approvedDevices     Device[]        @relation("DeviceApprovedBy")
+  createdIssues       DeviceIssue[]   @relation("IssueCreatedBy")
+  approvedIssues      DeviceIssue[]   @relation("IssueApprovedBy")
+  createdConsumables  Consumable[]    @relation("ConsumableCreatedBy")
+  approvedConsumables Consumable[]    @relation("ConsumableApprovedBy")
+  createdRequests     ChangeRequest[] @relation("RequestCreatedBy")
+  approvedRequests    ChangeRequest[] @relation("RequestApprovedBy")
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model ChangeRequest {
+  id           Int       @id @default(autoincrement())
+  entityType   String // ITEM | DEVICE | CONSUMABLE | DEVICE_ISSUE
+  operation    String // CREATE | UPDATE | DELETE | STOCK_ADJUST | ISSUE_REPORT
+  targetId     Int?
+  payload      String
+  imagePath    String? // ham "/uploads/..." — basePath eklenmez
+  status       String    @default("PENDING")
+  note         String?
+  createdById  Int
+  createdBy    User      @relation("RequestCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedById Int?
+  approvedBy   User?     @relation("RequestApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  approvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([status, createdAt])
+  @@index([createdById])
+  @@index([approvedById])
+}
+
+model Item {
+  id                Int      @id @default(autoincrement())
+  name              String
+  category          String?
+  areaId            Int
+  area              Area     @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  locationNote      String?
+  quantityTotal     Int      @default(1)
+  quantityAvailable Int      @default(1)
+  status            String   @default("calisiyor")
+  description       String?
+  imagePath         String? // ham "/uploads/..." — basePath buraya eklenmez
+  createdById       Int?
+  createdBy         User?    @relation("ItemCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  approvedById      Int?
+  approvedBy        User?    @relation("ItemApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Device {
+  id                 Int                       @id @default(autoincrement())
+  name               String
+  deviceType         String                    @default("COMPUTER")
+  brand              String?
+  model              String?
+  areaId             Int?
+  area               Area?                     @relation(fields: [areaId], references: [id], onDelete: SetNull)
+  locationNote       String?
+  specifications     String?
+  capabilities       String?
+  operationalStatus  String                    @default("ACTIVE")
+  imagePath          String?
+  issues             DeviceIssue[]
+  supportedMaterials DeviceSupportedMaterial[]
+  consumables        DeviceConsumable[]
+  createdById        Int?
+  createdBy          User?                     @relation("DeviceCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  approvedById       Int?
+  approvedBy         User?                     @relation("DeviceApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  createdAt          DateTime                  @default(now())
+  updatedAt          DateTime                  @updatedAt
+}
+
+model DeviceIssue {
+  id           Int      @id @default(autoincrement())
+  deviceId     Int
+  device       Device   @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  title        String
+  description  String?
+  status       String   @default("OPEN")
+  createdById  Int?
+  createdBy    User?    @relation("IssueCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  approvedById Int?
+  approvedBy   User?    @relation("IssueApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Consumable {
+  id             Int                @id @default(autoincrement())
+  name           String
+  consumableType String
+  unit           String             @default("ADET")
+  materialTag    String?
+  color          String?
+  brand          String?
+  model          String?
+  stockQty       Int                @default(0)
+  notes          String?
+  imagePath      String?
+  devices        DeviceConsumable[]
+  createdById    Int?
+  createdBy      User?              @relation("ConsumableCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  approvedById   Int?
+  approvedBy     User?              @relation("ConsumableApprovedBy", fields: [approvedById], references: [id], onDelete: SetNull)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+}
+
+model DeviceSupportedMaterial {
+  id          Int    @id @default(autoincrement())
+  deviceId    Int
+  device      Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  materialTag String
+
+  @@unique([deviceId, materialTag])
+}
+
+model DeviceConsumable {
+  id           Int        @id @default(autoincrement())
+  deviceId     Int
+  device       Device     @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  consumableId Int
+  consumable   Consumable @relation(fields: [consumableId], references: [id], onDelete: Cascade)
+  note         String?
+
+  @@unique([deviceId, consumableId])
+}
