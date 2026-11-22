@@ -1,6 +1,6 @@
 # Süper Admin Eşya Yönetimi + Yönetim Menüsü — Kısa Tasarım
 
-Tarih: 2026-11-23 · Durum: **onay bekliyor** · Yeni klasör: `NeredeO`
+Tarih: 2026-11-23 · Durum: **onaylandı ve uygulandı** · Yeni klasör: `NeredeO`
 
 ## Niyet / neden
 
@@ -72,3 +72,5 @@ Tarih: 2026-11-23 · Durum: **onay bekliyor** · Yeni klasör: `NeredeO`
 ## Onay
 
 Kullanıcı web ön izlemesinde sırasıyla **2, 2, 1, 1, 2, 4** seçti; birleşik ön izlemeyi “güzel olmuş” diye onayladı. Ardından üst menüdeki “Taleplerim” düzeltmesini kodlamadan önce istedi ve kapsamı **sadece üst menü** olarak belirledi. Tasarım onayı sonrası sıradaki adım `writing-plans`.
+
+Doğrulama (2026-11-23): `npm test` → 49 dosya / 356 test geçti; `npx tsc --noEmit --incremental false` → temiz; `npm run lint` → 0 hata, 12 mevcut uyarı; `npm run build` → başarılı (21 statik sayfa). Canlı smoke (SUPER_ADMIN oturumuyla): `/admin`, `/admin/devices`, `/admin/users` → 200; `/admin` HTML'inde `Eşya Yönetimi`, `Filtrele ▾` ve `Ürün Yönetimi` sekmesi var, `Taleplerim` bağlantısı yok. Kimliksiz istekler korumalı rota gereği `/login`'e 307 yönlendirilir.
