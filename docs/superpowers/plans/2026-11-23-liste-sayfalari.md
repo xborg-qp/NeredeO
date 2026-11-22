@@ -345,3 +345,18 @@ git commit -m "docs: record list pages verification"
 - Review Focus'un beş satırının tamamı Task 1-3 testlerinde assertion buldu.
 - Task 1'in `ListFilterValues` / `listQuery` / `listChips` imzaları Task 2 ve 3'te aynı isimlerle kullanıldı.
 - Plan, spec'ten uzun ama çoğu test assertion'ı ve sınıf adı; uygulama gövdesi çoğunlukla imza + değerlerle sınırlı.
+
+---
+
+## Uygulama notları
+
+- Tarih: 2026-11-23 · Doğrulama, Task 1-3 commit'leri (`16f680a`, `9c5d477`, `7ca1825`, `ba49569`) üzerinde yapıldı.
+- `npm test` → **43 test dosyası / 313 test geçti** (295 taban; Task 1 +3, Task 2 +6, Task 3 +6 + düzeltme; ölçülen sonuç 313).
+- `npx tsc --noEmit --incremental false` → çıktısız, çıkış kodu 0.
+- `npm run lint` → **0 hata / 12 mevcut uyarı** (10 `@next/next/no-img-element`, 2 `no-unused-vars`); hiçbiri bu turdan kaynaklı değil.
+- `npm run build` → başarılı (Next.js 16.4.6, Turbopack; 21 statik sayfa üretildi, çıkış kodu 0). Build öncesi 3000 portundaki eski sunucu durduruldu; sonrasında `setsid npm run start` ile yeniden açıldı ve port 3000 dinler durumda. `next start` + `output: standalone` uyarısı mevcut; smoke servisin çalıştığını gösteriyor.
+- Smoke: `items:200`, `devices:200`; `/items?q=zzzz` ve `/devices?q=zzzz` için `grep -c 'animate-pulse'` → **1'er** (Lottie yer tutucusu).
+- Sapmalar:
+  1. `/items` kart özet satırı `presentation.label.toLocaleLowerCase("tr-TR")` ile küçük harf (örn. `çalışıyor · 3 / 4`); spec harf durumunu sabitlemiyor, pinli test büyük harf `Çalışıyor` görünümünü yalnızca alt şeritteki `StatusBadge` için zorunlu kılıyor.
+  2. Plan pseudocode'undaki `EMPTY` sabiti yerine her iki sayfada `listQuery("/…", { q: "", type: "", area: "" })` satır içi literal'i kullanıldı; `listQuery` boş değerleri attığı için davranış aynı.
+- Bu turda yalnızca bu plan dosyası değiştirildi; production kodu, testler, yapılandırma, şema, migration ve ilgisiz `mangala-oyunu.jpg` dosyasına dokunulmadı.
