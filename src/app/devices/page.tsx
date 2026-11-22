@@ -1,5 +1,5 @@
 // Sade: Cihazları rozetli başlık, katlanır filtre, çipler ve tek satır kartlarla listeler; çalışma durumu ve açık arızayı rozetler.
-// Teknik: readListFilters searchParams'ı okur; listDevices({type, search}) çağrısı korunur ve listAreas paralel okunur; geçersiz tür ALL'e düşer, alan filtresi sayfa içinde uygulanır; form key'i filtrelerden türetilir; ham liste boşsa ilk kayıt, filtre boşsa temizleme durumu gösterilir; görsel uploadUrl() ile basePath'e uyarlanır ve tüm kart bağlantıları /devices/[id] adresine gider.
+// Teknik: readListFilters searchParams'ı okur; listDevices({type, search}) çağrısı korunur ve listAreas paralel okunur; geçersiz tür ALL'e düşer, alan filtresi sayfa içinde uygulanır; form key'i filtrelerden türetilir; aktif filtre yokken boşsa ilk kayıt, filtre varken boşsa temizleme durumu gösterilir; görsel uploadUrl() ile basePath'e uyarlanır ve tüm kart bağlantıları /devices/[id] adresine gider.
 import Link from "next/link";
 import ContributorBadge from "@/components/ContributorBadge";
 import EmptyStateLottie from "@/components/EmptyStateLottie";
@@ -34,6 +34,7 @@ export default async function DevicesPage({
   ]);
 
   const rows = devices.filter((device) => !filters.area || device.area?.name === filters.area);
+  const noActiveFilters = !filters.q && activeFilter === "ALL" && !filters.area;
   const chips = listChips("/devices", filters);
 
   return (
@@ -91,7 +92,7 @@ export default async function DevicesPage({
         <div className="rounded-lg border bg-white p-8 text-center">
           <div className="mx-auto flex flex-col items-center gap-4">
             <EmptyStateLottie />
-            {devices.length === 0 ? (
+            {noActiveFilters ? (
               <>
                 <h2 className="text-lg font-semibold">Henüz cihaz yok.</h2>
                 <p className="text-sm text-gray-600">İlk kaydı ekleyerek başlayın.</p>

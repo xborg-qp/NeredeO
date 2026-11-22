@@ -138,14 +138,40 @@ describe("cihazlar listesi görsel düzeni", () => {
     expect(html).not.toContain("sm:grid-cols-2");
   });
 
-  it("ham liste boşsa ilk cihaz bağlantısı, filtre boşsa temizleme görünür", async () => {
+  it("ham liste boşsa ilk cihaz bağlantısı görünür", async () => {
     listDevices.mockResolvedValueOnce([]);
     const empty = await renderHtml();
 
     expect(empty).toContain("Henüz cihaz yok.");
     expect(empty).toContain('href="/admin/devices/new"');
     expect(empty).toContain("LOTTIE");
+  });
 
+  it("arama sonucu boşsa temizleme bağlantısı görünür", async () => {
+    listDevices.mockResolvedValueOnce([]);
+    const filtered = await renderHtml({ q: "zzzz" });
+
+    expect(listDevices).toHaveBeenCalledWith({ type: "ALL", search: "zzzz" });
+    expect(filtered).toContain("Filtrelerle eşleşen cihaz yok.");
+    expect(filtered).toContain("Filtreleri temizle");
+    expect(filtered).toContain("LOTTIE");
+    expect(filtered).not.toContain("Henüz cihaz yok.");
+    expect(filtered).not.toContain('href="/admin/devices/new"');
+  });
+
+  it("tür filtresi sonucu boşsa temizleme bağlantısı görünür", async () => {
+    listDevices.mockResolvedValueOnce([]);
+    const filtered = await renderHtml({ type: "COMPUTER" });
+
+    expect(listDevices).toHaveBeenCalledWith({ type: "COMPUTER", search: "" });
+    expect(filtered).toContain("Filtrelerle eşleşen cihaz yok.");
+    expect(filtered).toContain("Filtreleri temizle");
+    expect(filtered).toContain("LOTTIE");
+    expect(filtered).not.toContain("Henüz cihaz yok.");
+    expect(filtered).not.toContain('href="/admin/devices/new"');
+  });
+
+  it("alan filtresi sonucu boşsa temizleme bağlantısı görünür", async () => {
     const filtered = await renderHtml({ area: "Olmayan Atölye" });
 
     expect(listDevices).toHaveBeenCalledWith({ type: "ALL", search: "" });
