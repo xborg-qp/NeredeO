@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sade: Uygulamayı Linux'ta production modunda başlatır; eksikse bağımlılıkları kurar, migration ve gerekirse derlemeyi yapar.
-# Teknik: Kökü scripts/dev dizininden uygulama köküne çevirir; RUN_DIR altında PID/log tutar; npm ci → migrate deploy → (gerekirse build) → npm run start sırasını izler, 30 saniye curl ile sunucuyu bekler.
+# Teknik: Kökü scripts/dev dizininden uygulama köküne çevirir; RUN_DIR altında PID/log tutar; npm ci → migrate deploy → (.next/BUILD_ID yoksa build) → npm run start sırasını izler, 30 saniye curl ile sunucuyu bekler.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
@@ -27,7 +27,7 @@ fi
 echo "Migration uygulanıyor..."
 npx prisma migrate deploy
 
-if [ ! -d .next ]; then
+if [ ! -f .next/BUILD_ID ]; then
   echo "Derleme yapılıyor..."
   npm run build
 fi

@@ -30,6 +30,7 @@ describe("Linux başlatma betikleri", () => {
     expect(src).toContain("npm install");
     expect(src).toContain("npx prisma migrate deploy");
     expect(src).toContain("npm run build");
+    expect(src).toContain(".next/BUILD_ID");
     expect(src).toContain("npm run start");
     expect(src).toContain("scripts/dev/.run");
     expect(src).toContain("neredeo.pid");

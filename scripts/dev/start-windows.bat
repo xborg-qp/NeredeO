@@ -1,5 +1,5 @@
 REM Sade: Uygulamayi Windows'ta production modunda baslatir; eksikse bagimliliklari kurar, migration ve gerekirse derlemeyi yapar.
-REM Teknik: Koken scripts/dev dizininden uygulama kokune doner; RUN_DIR altinda PID/log tutar; npm ci -> migrate deploy -> (gerekirse build) -> npm run start siralasini izler, PID'yi PowerShell PassThru ile yazar.
+REM Teknik: Koken scripts/dev dizininden uygulama kokune doner; RUN_DIR altinda PID/log tutar; npm ci -> migrate deploy -> (.next\BUILD_ID yoksa build) -> npm run start siralasini izler, PID'yi PowerShell PassThru ile yazar.
 @echo off
 setlocal
 cd /d "%~dp0..\.."
@@ -30,7 +30,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-if not exist ".next" (
+if not exist ".next\BUILD_ID" (
   echo Derleme yapiliyor...
   call npm run build
   if errorlevel 1 (
