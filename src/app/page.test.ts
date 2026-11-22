@@ -99,7 +99,8 @@ describe("ana envanter sayfası görsel düzeni", () => {
     expect(form).toContain("Uygula");
     expect(form).toContain("Arama: masa");
     expect(form).toContain("Arızalı / Sorunlu");
-    expect(form).toContain('href="/?q=masa'); // q çipi kendi parametresini kaldırır
+    expect(form).toContain('href="/?q=masa'); // status çipi kendi parametresini kaldırır, q korunur
+    expect(form).toContain('href="/?status=arizali'); // q çipi kendi parametresini kaldırır, status korunur
     expect(html.slice(html.indexOf("</form>"))).not.toContain("Arama: masa");
   });
 

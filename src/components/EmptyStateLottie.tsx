@@ -6,7 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import type { AnimationItem } from "lottie-web";
 import animationData from "../../public/animations/bos-durum-animasyonu.json";
 
-const lottiePromise = typeof window === "undefined" ? null : import("lottie-web/build/player/lottie_light");
+const lottiePromise =
+  typeof window === "undefined"
+    ? null
+    : import("lottie-web/build/player/lottie_light").catch(() => undefined);
 
 export function EmptyStatePlaceholder({ className = "" }: { className?: string }) {
   return (
@@ -36,8 +39,9 @@ export default function EmptyStateLottie({ className = "h-[170px] w-[170px]" }: 
     let alive = true;
 
     lottiePromise
-      ?.then(({ default: lottie }) => {
-        if (!alive) return;
+      ?.then((mod) => {
+        if (!alive || !mod) return;
+        const lottie = mod.default;
         animation = lottie.loadAnimation({
           container,
           renderer: "svg",

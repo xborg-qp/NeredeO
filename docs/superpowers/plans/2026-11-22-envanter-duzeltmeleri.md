@@ -304,7 +304,7 @@ git commit -m "docs: record inventory fixes verification"
 - Spec'in 5 kararının tamamı Task 1–4'te karşılık buluyor; şema/servis/action değişmiyor.
 - Review Focus maddelerinin her biri ilgili task'ın testinde pinlendi.
 - Task 2, `StatusBadge` gövdeden kaldırılmadan önce alt şeride eklendiği için kısa süreli çift rozet oluşabilir; aynı task içinde ikisi birlikte değiştirildiğinden son durum tek rozet.
-- Task 4'te `lottie_light` derlemesi ≈165 KB; JSON ≈56 KB koda gömülü; ağ isteği sayısı sıfır, yükleme hydration'dan önce başlar.
+- Task 4'te `lottie_light` derlemesi ≈165 KB; JSON ≈56 KB koda gömülü; JSON için ağ isteği yok, yalnızca hafif Lottie chunk'ı indirilir ve yükleme hydration'dan önce başlar.
 
 ## Uygulama notları
 
