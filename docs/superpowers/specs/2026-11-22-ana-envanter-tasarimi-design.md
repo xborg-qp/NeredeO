@@ -12,7 +12,7 @@ Ana envanter sayfası (`/`) işlevsel olsa da başlık, filtreler ve kartlar gö
 2. Filtreler: arama her zaman açık; tür/alan/durum “Filtreler ▾” panelinde gizli; seçili filtreler çip olarak görünüp tek tıkla kaldırılabilir, “Temizle” hepsini sıfırlar (**8 — Katlanır + seçili filtre çipleri**).
 3. Sonuçlar: tablo/liste değil, görseli solda 170 px ile tek satırlık büyük kartlar; ad 20 px, tür ve alan etiketli, alt şeritte katkıda bulunan ve “Detay →” (**4 — Tek satır, büyük kart**). Öncelik: görsel ve metin anlaşılabilirliği.
 4. Boş durum: iki ayrı durum. Filtre boşsa “Filtrelerle eşleşen kayıt yok.” + “Filtreleri temizle”; hiç kayıt yoksa “Henüz envanter kaydı yok.” + “İlk kaydı ekle” (**3 — İki ayrı durum**).
-5. Animasyon: kullanıcının getirdiği `public/animations/deneme_animasyon.json` boş durumda gösterilir; 170 px, hız `1×`, döngü açık. Başka animasyon yazılmaz.
+5. Animasyon: kullanıcının getirdiği `public/animations/bos-durum-animasyonu.json` boş durumda gösterilir; 170 px, hız `1×`, döngü açık. Başka animasyon yazılmaz.
 
 ## Hedef dışı
 
@@ -70,7 +70,7 @@ Ana envanter sayfası (`/`) işlevsel olsa da başlık, filtreler ve kartlar gö
 
 - Değişiklik: `src/app/page.tsx`, `package.json`, `package-lock.json`.
 - Yeni: `src/components/EmptyStateLottie.tsx`, `src/lib/inventoryFilters.ts`, `src/components/EmptyStateLottie.test.ts`, `src/lib/inventoryFilters.test.ts`, `src/app/page.test.ts`.
-- Varlık: `public/animations/deneme_animasyon.json` (kullanıcı dosyası, taşındı).
+- Varlık: `public/animations/bos-durum-animasyonu.json` (kullanıcı dosyası, taşındı).
 - Testler sunucu bileşenini doğrudan çağırıp React çıktısını `JSON.stringify` ile inceler; yeni DOM bağımlılığı eklenmez. Servisler taklit edilir.
 
 ## Doğrulama

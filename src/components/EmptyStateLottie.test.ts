@@ -10,7 +10,7 @@ import EmptyStateLottie from "./EmptyStateLottie";
 type LottieData = { nm: string; fr: number; op: number; layers: unknown[] };
 
 const componentPath = new URL("./EmptyStateLottie.tsx", import.meta.url);
-const assetPath = new URL("../../public/animations/deneme_animasyon.json", import.meta.url);
+const assetPath = new URL("../../public/animations/bos-durum-animasyonu.json", import.meta.url);
 const data = JSON.parse(readFileSync(assetPath, "utf8")) as LottieData;
 
 describe("boş durum Lottie animasyonu", () => {
@@ -43,9 +43,9 @@ describe("boş durum Lottie animasyonu", () => {
   });
 
   it("animasyon yolu alt klasör deploy'da prefixlenir", () => {
-    expect(appPath("/animations/deneme_animasyon.json", "/neredeo"))
-      .toBe("/neredeo/animations/deneme_animasyon.json");
-    expect(appPath("/animations/deneme_animasyon.json", ""))
-      .toBe("/animations/deneme_animasyon.json");
+    expect(appPath("/animations/bos-durum-animasyonu.json", "/neredeo"))
+      .toBe("/neredeo/animations/bos-durum-animasyonu.json");
+    expect(appPath("/animations/bos-durum-animasyonu.json", ""))
+      .toBe("/animations/bos-durum-animasyonu.json");
   });
 });

@@ -18,7 +18,7 @@
 - `@ts-ignore`, `any` ve gereksiz import silme kullanılmaz; yeni import yalnızca kullanılan semboller için eklenir.
 - `.env` değerleri yazılmaz/ekrana basılmaz; gerçek `.env` git dışında. `NEXT_PUBLIC_BASE_PATH` bu kurulumda boş; `npm ci` ve `next start` temel akıştır.
 - Migration yazılmaz, `prisma migrate dev` çalıştırılmaz, `dev.db` taşınmaz.
-- Lottie varlığı: `public/animations/deneme_animasyon.json` (kullanıcının dosyası, kökten taşındı). Başka animasyon üretilmez.
+- Lottie varlığı: `public/animations/bos-durum-animasyonu.json` (kullanıcının dosyası, kökten taşındı). Başka animasyon üretilmez.
 - Doğrulama her görevde ilgili test dosyasıyla yapılır; tüm iş bitince `npm test`, `npx tsc --noEmit --incremental false`, `npm run lint`.
 
 ## Review Focus
@@ -40,11 +40,11 @@
 
 **Interfaces:**
 - Consumes: `appPath(path, basePath?)` — `src/lib/paths.ts`; imza değişmez.
-- Produces: `export default function EmptyStateLottie({ className }: { className?: string })`; varsayılan `className` `h-[170px] w-[170px]`, kök eleman `aria-hidden="true"`. `fetch(appPath("/animations/deneme_animasyon.json"))` ile JSON alınır, `lottie.loadAnimation({ renderer: "svg", loop: true, autoplay: true, animationData })` çağrılır, `setSpeed(1)` uygulanır, cleanup'da `destroy()` yapılır. Hata durumunda sessizce boş kalır.
+- Produces: `export default function EmptyStateLottie({ className }: { className?: string })`; varsayılan `className` `h-[170px] w-[170px]`, kök eleman `aria-hidden="true"`. `fetch(appPath("/animations/bos-durum-animasyonu.json"))` ile JSON alınır, `lottie.loadAnimation({ renderer: "svg", loop: true, autoplay: true, animationData })` çağrılır, `setSpeed(1)` uygulanır, cleanup'da `destroy()` yapılır. Hata durumunda sessizce boş kalır.
 
 - [ ] **Step 1: Failing test yaz**
 
-`src/components/EmptyStateLottie.test.ts` dosyasını Sade + Teknik notuyla oluştur. `node:fs` kullan: `const componentPath = new URL("./EmptyStateLottie.tsx", import.meta.url)` ve `const assetPath = new URL("../../public/animations/deneme_animasyon.json", import.meta.url)`. JSON dosyasını oku, `JSON.parse` sonucunu `type LottieData = { nm: string; fr: number; op: number; layers: unknown[] }` olarak tipiple. Testler:
+`src/components/EmptyStateLottie.test.ts` dosyasını Sade + Teknik notuyla oluştur. `node:fs` kullan: `const componentPath = new URL("./EmptyStateLottie.tsx", import.meta.url)` ve `const assetPath = new URL("../../public/animations/bos-durum-animasyonu.json", import.meta.url)`. JSON dosyasını oku, `JSON.parse` sonucunu `type LottieData = { nm: string; fr: number; op: number; layers: unknown[] }` olarak tipiple. Testler:
 
 ```ts
 it("istemci bileşeni lottie oynatıcısını kurar", () => {
@@ -61,10 +61,10 @@ it("boş durum animasyon dosyası geçerli bir Lottie", () => {
 });
 
 it("animasyon yolu alt klasör deploy'da prefixlenir", () => {
-  expect(appPath("/animations/deneme_animasyon.json", "/neredeo"))
-    .toBe("/neredeo/animations/deneme_animasyon.json");
-  expect(appPath("/animations/deneme_animasyon.json", ""))
-    .toBe("/animations/deneme_animasyon.json");
+  expect(appPath("/animations/bos-durum-animasyonu.json", "/neredeo"))
+    .toBe("/neredeo/animations/bos-durum-animasyonu.json");
+  expect(appPath("/animations/bos-durum-animasyonu.json", ""))
+    .toBe("/animations/bos-durum-animasyonu.json");
 });
 ```
 
@@ -87,7 +87,7 @@ Expected: PASS — üç test yeşil.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add package.json package-lock.json public/animations/deneme_animasyon.json src/components/EmptyStateLottie.tsx src/components/EmptyStateLottie.test.ts
+git add package.json package-lock.json public/animations/bos-durum-animasyonu.json src/components/EmptyStateLottie.tsx src/components/EmptyStateLottie.test.ts
 git commit -m "feat: boş durum için Lottie animasyon bileşeni"
 ```
 

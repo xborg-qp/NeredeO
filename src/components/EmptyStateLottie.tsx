@@ -6,7 +6,7 @@ import { useEffect, useRef } from "react";
 import type { AnimationItem } from "lottie-web";
 import { appPath } from "@/lib/paths";
 
-const ANIMATION_PATH = "/animations/deneme_animasyon.json";
+const ANIMATION_PATH = "/animations/bos-durum-animasyonu.json";
 
 export default function EmptyStateLottie({ className = "h-[170px] w-[170px]" }: { className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
