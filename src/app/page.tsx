@@ -170,19 +170,21 @@ export default async function HomePage({
                       <div className="flex h-[170px] min-h-[150px] w-[170px] items-center justify-center rounded bg-gray-100 text-center text-sm text-gray-400">Fotoğraf eklenmedi</div>
                     )}
                   </Link>
-                  <div className="min-w-0 flex-1 space-y-2">
-                    <p className="text-xs uppercase tracking-wide text-gray-500">
-                      {u.area ? `${kindLabel} · ${u.area}` : kindLabel}
-                    </p>
-                    <h2 className="text-xl font-bold">
-                      <Link href={u.href} className="hover:underline">{u.name}</Link>
-                    </h2>
-                    <p className="text-sm text-gray-700">{u.subtitle}</p>
-                    <StatusBadge text={u.statusLabel} tone={u.statusTone} />
+                  <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-2">
+                      <p className="text-xs uppercase tracking-wide text-gray-500">
+                        {u.area ? `${kindLabel} · ${u.area}` : kindLabel}
+                      </p>
+                      <h2 className="text-xl font-bold">
+                        <Link href={u.href} className="hover:underline">{u.name}</Link>
+                      </h2>
+                      <p className="text-sm text-gray-700">{u.subtitle}</p>
+                    </div>
+                    <ContributorBadge name={u.createdBy?.displayName} avatarColor={u.createdBy?.avatarColor} label="Ekleyen" />
                   </div>
                 </div>
                 <div className="flex items-center justify-between border-t px-4 py-3">
-                  <ContributorBadge name={u.createdBy?.displayName} avatarColor={u.createdBy?.avatarColor} label="Ekleyen" />
+                  <StatusBadge text={u.statusLabel} tone={u.statusTone} />
                   <Link href={u.href} className="text-sm font-medium text-blue-600 hover:underline">Detay →</Link>
                 </div>
               </div>

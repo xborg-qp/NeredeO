@@ -120,6 +120,21 @@ describe("ana envanter sayfası görsel düzeni", () => {
     expect(html).toContain("Bilinmiyor");
   });
 
+  it("ekleyen kartın sağ üstünde, durum rozeti alt şeritte görünür", async () => {
+    const html = await renderHtml();
+    const cardStart = html.indexOf('<div class="flex gap-4 p-4">');
+    const bottomStart = html.indexOf('class="flex items-center justify-between border-t px-4 py-3"');
+    const cardEnd = html.indexOf("</div></div>", bottomStart);
+    const top = html.slice(cardStart, bottomStart);
+    const bottom = html.slice(bottomStart, cardEnd);
+
+    expect(top).toContain("Bilinmiyor");
+    expect(top).not.toContain("Çalışıyor");
+    expect(bottom).toContain("Çalışıyor");
+    expect(bottom).not.toContain("Bilinmiyor");
+    expect(bottom).toContain("Detay →");
+  });
+
   it("hiç kayıt yoksa ayrı boş durum ve ilk kayıt bağlantısı görünür", async () => {
     listInventory.mockResolvedValue([]);
 
