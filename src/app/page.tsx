@@ -1,13 +1,16 @@
-// Sade: Ana envanter sayfasını çizer; eşya/cihaz/sarfı tek kart listesinde gösterip arama ve filtreye izin verir.
-// Teknik: listInventory + listAreas + listStatuses paralel okunur; presentationFor türe göre durum etiketi/renk üretir; q/area/kind/status searchParams Promise'inden filtrelenir; görsel yolu uploadUrl() ile basePath'e uyarlanır; ContributorBadge ve StatusBadge kartları süsler.
+// Sade: Ana envanter sayfasını çizer; başlıkta kayıt sayısı, katlanır filtreler, çipler ve tek kart listesi gösterir.
+// Teknik: listInventory + listAreas + listStatuses paralel okunur; presentationFor türe göre durum etiketi/renk üretir; q/area/kind/status searchParams Promise'inden filtrelenir; inventoryChips/inventoryQuery çip ve URL'leri üretir; görsel yolu uploadUrl() ile basePath'e uyarlanır; ContributorBadge ve StatusBadge kartları süsler.
 import Link from "next/link";
 import ContributorBadge from "@/components/ContributorBadge";
 import { StatusBadge, type StatusTone } from "@/components/StatusBadge";
 import { listAreas, listStatuses } from "@/services/admin.service";
 import { listInventory, type InventoryEntry } from "@/services/item.service";
 import { INVENTORY_KIND_LABELS, getLabel } from "@/lib/domain";
+import { inventoryChips, inventoryQuery, type InventoryFilterValues } from "@/lib/inventoryFilters";
 import { getItemStatusPresentation, matchesItemStatusFilter } from "@/lib/itemStatus";
 import { uploadUrl } from "@/lib/paths";
+
+const EMPTY_FILTERS: InventoryFilterValues = { q: "", kind: "", area: "", status: "" };
 
 type Unified = InventoryEntry & {
   area: string | null;
@@ -74,39 +77,60 @@ export default async function HomePage({
     return true;
   });
 
+  const chips = inventoryChips({ q, kind, area, status });
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Envanter</h1>
-        <p className="text-gray-600">Eşyalar, cihazlar ve sarf malzemeleri tek listede.</p>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Envanter</h1>
+          <p className="text-gray-600">Eşyalar, cihazlar ve sarf malzemeleri.</p>
+        </div>
+        <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
+          {`${unified.length} kayıt`}
+        </span>
       </div>
 
-      <form className="grid gap-3 rounded-lg border bg-white p-4 md:grid-cols-5">
-        <input name="q" defaultValue={q} placeholder="Ara (ad, tür, marka, model...)" className="rounded border px-3 py-2 md:col-span-2" />
-        <select name="kind" defaultValue={kind} className="rounded border px-3 py-2">
-          <option value="">Tüm Türler</option>
-          <option value="item">Eşyalar</option>
-          <option value="device">Cihazlar</option>
-          <option value="consumable">Sarf Malzemeler</option>
-        </select>
-        <select name="area" defaultValue={area} className="rounded border px-3 py-2">
-          <option value="">Tüm Alanlar</option>
-          {areas.map((a) => (<option key={a.id} value={a.name}>{a.name}</option>))}
-        </select>
-        <select name="status" defaultValue={status} className="rounded border px-3 py-2">
-          <option value="">Tüm Durumlar</option>
-          <option value="arizali">Arızalı / Sorunlu</option>
-          <option value="stok_yok">Stok yok</option>
-          <option value="uyari">Kayıp / Bakımda</option>
-          <option value="aktif">Aktif / Stokta</option>
-        </select>
-        <div className="flex gap-2 md:col-span-5">
-          <button className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Filtrele</button>
-          <Link href="/" className="rounded border px-4 py-2 hover:bg-gray-50">Temizle</Link>
-        </div>
+      <form className="rounded-lg border bg-white p-4">
+        <input name="q" defaultValue={q} placeholder="Ara (ad, tür, marka, model...)" className="w-full rounded border px-3 py-2" />
+        <details className="mt-3 border-t pt-3">
+          <summary className="cursor-pointer text-sm font-medium text-gray-700">Filtreler ▾</summary>
+          <div className="mt-3 grid gap-3 md:grid-cols-3">
+            <select name="kind" defaultValue={kind} className="rounded border px-3 py-2">
+              <option value="">Tüm Türler</option>
+              <option value="item">Eşyalar</option>
+              <option value="device">Cihazlar</option>
+              <option value="consumable">Sarf Malzemeler</option>
+            </select>
+            <select name="area" defaultValue={area} className="rounded border px-3 py-2">
+              <option value="">Tüm Alanlar</option>
+              {areas.map((a) => (<option key={a.id} value={a.name}>{a.name}</option>))}
+            </select>
+            <select name="status" defaultValue={status} className="rounded border px-3 py-2">
+              <option value="">Tüm Durumlar</option>
+              <option value="arizali">Arızalı / Sorunlu</option>
+              <option value="stok_yok">Stok yok</option>
+              <option value="uyari">Kayıp / Bakımda</option>
+              <option value="aktif">Aktif / Stokta</option>
+            </select>
+          </div>
+          <div className="mt-3 flex gap-2">
+            <button className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Filtrele</button>
+            <Link href="/" className="rounded border px-4 py-2 hover:bg-gray-50">Temizle</Link>
+          </div>
+        </details>
       </form>
 
-      <p className="text-sm text-gray-600">{unified.length} kayıt bulundu.</p>
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {chips.map((chip) => (
+            <Link key={chip.key} href={chip.href} className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs text-blue-700">
+              {chip.label} ×
+            </Link>
+          ))}
+          <Link href={inventoryQuery(EMPTY_FILTERS)} className="text-sm text-gray-600 underline">Temizle</Link>
+        </div>
+      )}
 
       {unified.length === 0 ? (
         <div className="rounded-lg border bg-white p-8 text-center text-gray-600">Kayıt bulunamadı.</div>
