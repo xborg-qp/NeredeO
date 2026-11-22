@@ -227,3 +227,52 @@ git commit -m "docs: record device detail verification"
 - Review Focus'un beş satırı Task 2 ve 3 testlerinde pinli.
 - Task 1'in `DeviceIssuePanel` prop'ları Task 3'te aynı isimlerle kullanılıyor; ton/label yardımcıları Task 2'de tanımlanıp Task 3'te tüketiliyor.
 - Plan, spec'ten uzun ama çoğu test assertion'ı ve sınıf adı; uygulama gövdesi çoğunlukla imza + değerlerle sınırlı.
+
+---
+
+## Uygulama notları
+
+Task 4 (2026-11-23) — tam doğrulama ve kayıt. Task 1–3 kapsamı tamamlandı; bu bölüm ölçümleri, dört kapının sonucunu, canlı kontrolü ve alınan kararları kaydeder.
+
+### Ölçülen test kapsamı
+
+- `npm test`: **45 test dosyası, 340 test** — tümü geçti (`Test Files 45 passed (45)`, `Tests 340 passed (340)`, 0 başarısız).
+- Bu değişikliğe ait dosyalar: `src/components/DeviceIssuePanel.test.ts` (5 test), `src/app/devices/[id]/page.test.ts` (22 test).
+- Vitest `v2.1.9`; ortam `node` (jsdom yok), sunucu bileşen çıktısı `react-dom/server` ile alındı.
+
+### Dört doğrulama kapısı
+
+| Kapı | Komut | Sonuç |
+|---|---|---|
+| 1 | `npm test` | PASS — 45 dosya / 340 test, 0 başarısız |
+| 2 | `npx tsc --noEmit --incremental false` | PASS — çıktı yok, exit 0 |
+| 3 | `npm run lint` | PASS — 0 hata, 12 uyarı (mevcut taban); yeni uyarı yok |
+| 4 | `npm run build` | PASS — Next.js 16.4.6 (Turbopack), 21 statik sayfa, exit 0 |
+
+- Build öncesi `:3000` sunucusu durduruldu (`SERVER_STOPPED`, curl `000` / `NO_LISTENER`); build sonrası `setsid npm run start` ile yeniden açılıp açık bırakıldı (PID 468977, `✓ Ready in 114ms`).
+
+### Canlı kontrol (smoke)
+
+- `curl -s -o /dev/null -w 'detail:%{http_code}\n' http://localhost:3000/devices/1` → `detail:200`.
+- Ham HTML üzerinde birebir `grep -c`:
+  - `Envanter › Cihazlar` → **0**
+  - `Arıza ekle` → **0**
+  - `Uyumlu Sarf Malzemeleri` → **1**
+- Sıfır sonuçları kaynak hatası değil, smoke varsayımı kaynaklıdır:
+  - Breadcrumb SSR'da etiketlerle bölünür (`<a>Envanter</a><span>›</span><a>Cihazlar</a>`); etiketler boşluğa normalize edildiğinde `grep -c 'Envanter › Cihazlar'` → **1** (`… Envanter › Cihazlar › 3D Yazıcı - FDM …`).
+  - Panel tetikleyicisi `Arıza Ekle →` (büyük E) metnini taşır ve `page.tsx:162`'de `actor &&` ile korunur; kimliksiz `curl` isteğinde oturum/actor olmadığı için düğme render edilmez. `Arıza Takibi` kartı (ham `grep -c` = 1) ve `Açık arıza: 1` rozeti mevcuttur; tetikleyici metin/davranış `DeviceIssuePanel.test.ts` (5 test) ve `page.test.ts` (22 test) ile pinlidir.
+  - Kimliksiz istekte paneli görmek için oturum oluşturmak `prisma/dev.db`'ye yazma gerektirir; global kısıt gereği yapılmadı.
+- `next start` çıkışında `output: standalone` uyarısı görüldü; sunucu yine `200` servis ediyor (önceden var olan yapılandırma davranışı, bu task kapsamı dışı).
+
+### Yerel kararlar ve sapmalar
+
+- **Kontrol kararı:** `RESOLVED` issue rozeti, onaylı tasarım notundaki (`docs/superpowers/specs/2026-11-23-cihaz-detay-tasarimi-design.md:14`) `green` tonunu kullanır; plandaki eksik `issueTone` imzası (`green` içermeyen) bağlayıcı değildir. Spec bağlayıcıdır; uygulama `OPEN→red`, `IN_PROGRESS→yellow`, `RESOLVED→green`, bilinmeyen→`gray` şeklindedir.
+- **Ön kontrol kararları:**
+  1. Task 2 yalnızca `operationalTone` tanımlar; `issueTone`/`stockTone`/`stockLabel`, ölü kod olmaması için Task 3'e ertelendi.
+  2. `DeviceIssuePanel` taklidi Task 2'de eklenmedi; sayfa paneli kullanmaya başlayınca Task 3'te eklendi.
+  3. Task 3, Task 2 testlerini yeniden yazmak yerine `page.test.ts`'e ekleme yaptı; bir bayat eski arıza/sarf assertion'ı daraltıldı.
+- **Bilinmeyen durum / stok eşikleri:** `operationalStatus` için `ACTIVE→green`, diğer her değer (`PASSIVE` dahil) `gray` + ham değer etiketi; `issues[].status` için `OPEN→red`, `IN_PROGRESS→yellow`, `RESOLVED→green`, bilinmeyen→`gray` + ham değer; `stockQty` için `<=0 → "Stok yok"` kırmızı, `1–4 → "Stok n · az"` kırmızı, `>=5 → "Stok n"` yeşil. Eşikler spec §5 ile aynıdır; sapma yok.
+- **Task review'larından ertelenen minörler:**
+  - Task 1: submit-label assertion'ı metin içerme (zayıf); vitest ortamı `node` olduğu ve yeni paket eklenmediği için jsdom etkileşim testi yapılamadı; 12 mevcut lint uyarısı + Vite CJS deprecation gürültüsü.
+  - Task 2: "tür altyazısı yok" assertion'ı sınıf proxy'si üzerinden kırılgan; koşullu `Yetenekler` satırı test edilmedi; bilinmeyen durum testi simetrik negatif assertion'dan yoksun.
+  - Task 3: `page.test.ts:169`'daki ACTIVE `bg-green-100` assertion'ı kapsam dışı (unscoped); `page.test.ts:267`'de `sayac` test-adı yazım hatası.
