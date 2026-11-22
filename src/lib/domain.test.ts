@@ -18,6 +18,7 @@ import {
   PRINTER_KIND_LABELS,
   PRINTER_KIND_LABELS_SHORT,
   ROLE_LABELS,
+  ROLE_TONES,
   getLabel,
   getRoleLabel,
 } from "./domain";
@@ -109,5 +110,11 @@ describe("rol etiketleri", () => {
     expect(getRoleLabel("BILINMEYEN")).toBe("-");
     expect(getRoleLabel(null)).toBe("-");
     expect(getRoleLabel(undefined)).toBe("-");
+  });
+
+  it("rol rozetleri üç rolü sabit tonlara bağlar", () => {
+    expect(ROLE_TONES.USER).toBe("blue");
+    expect(ROLE_TONES.ADMIN).toBe("green");
+    expect(ROLE_TONES.SUPER_ADMIN).toBe("gray");
   });
 });

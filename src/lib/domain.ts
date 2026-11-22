@@ -142,6 +142,12 @@ export const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: "Admin",
 };
 
+export const ROLE_TONES: Record<string, "blue" | "green" | "gray"> = {
+  USER: "blue",
+  ADMIN: "green",
+  SUPER_ADMIN: "gray",
+};
+
 export function getRoleLabel(role: string | null | undefined): string {
   if (!role) return "-";
   return ROLE_LABELS[role] || "-";
