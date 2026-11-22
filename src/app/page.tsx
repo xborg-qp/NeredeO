@@ -1,7 +1,8 @@
-// Sade: Ana envanter sayfasını çizer; başlıkta kayıt sayısı, katlanır filtreler, çipler ve tek kart listesi gösterir.
-// Teknik: listInventory + listAreas + listStatuses paralel okunur; presentationFor türe göre durum etiketi/renk üretir; q/area/kind/status searchParams Promise'inden filtrelenir; inventoryChips/inventoryQuery çip ve URL'leri üretir; görsel yolu uploadUrl() ile basePath'e uyarlanır; ContributorBadge ve StatusBadge kartları süsler.
+// Sade: Ana envanter sayfasını çizer; kayıt sayısı rozeti, katlanır filtreler, çipler, tek satır kartlar ve iki boş durum gösterir.
+// Teknik: listInventory + listAreas + listStatuses paralel okunur; presentationFor türe göre durum etiketi/renk üretir; q/area/kind/status searchParams Promise'inden filtrelenir; inventoryChips/inventoryQuery çip ve URL'leri üretir; ham entries boşsa ilk kayıt, filtre boşsa temizleme durumu seçilir; görsel yolu uploadUrl() ile basePath'e uyarlanır; EmptyStateLottie/ContributorBadge/StatusBadge kartları süsler.
 import Link from "next/link";
 import ContributorBadge from "@/components/ContributorBadge";
+import EmptyStateLottie from "@/components/EmptyStateLottie";
 import { StatusBadge, type StatusTone } from "@/components/StatusBadge";
 import { listAreas, listStatuses } from "@/services/admin.service";
 import { listInventory, type InventoryEntry } from "@/services/item.service";
@@ -133,34 +134,56 @@ export default async function HomePage({
       )}
 
       {unified.length === 0 ? (
-        <div className="rounded-lg border bg-white p-8 text-center text-gray-600">Kayıt bulunamadı.</div>
+        <div className="rounded-lg border bg-white p-8 text-center">
+          <div className="mx-auto flex flex-col items-center gap-4">
+            <EmptyStateLottie />
+            {entries.length === 0 ? (
+              <>
+                <h2 className="text-lg font-semibold">Henüz envanter kaydı yok.</h2>
+                <p className="text-sm text-gray-600">İlk kaydı ekleyerek başlayın.</p>
+                <Link href="/admin/items/new" className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">İlk kaydı ekle</Link>
+              </>
+            ) : (
+              <>
+                <h2 className="text-lg font-semibold">Filtrelerle eşleşen kayıt yok.</h2>
+                <p className="text-sm text-gray-600">Arama kelimesini veya seçimleri değiştirin.</p>
+                <Link href={inventoryQuery(EMPTY_FILTERS)} className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Filtreleri temizle</Link>
+              </>
+            )}
+          </div>
+        </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {unified.map((u) => (
-            <Link key={`${u.kind}-${u.id}`} href={u.href} className="block h-full">
-              <div className="relative h-full overflow-hidden rounded-lg border bg-white shadow-sm hover:shadow">
-                <div className="absolute right-2 top-2 z-10">
-                  <ContributorBadge name={u.createdBy?.displayName} avatarColor={u.createdBy?.avatarColor} />
-                </div>
-                {u.imagePath ? (
-                  <img src={uploadUrl(u.imagePath) ?? ""} alt={u.name} className="h-36 w-full object-cover" />
-                ) : (
-                  <div className="flex h-36 w-full items-center justify-center bg-gray-100 text-sm text-gray-400">Fotoğraf yok</div>
-                )}
-                <div className="space-y-2 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <p className="text-xs uppercase tracking-wide text-gray-500">{getLabel(INVENTORY_KIND_LABELS, u.kind, u.kind)}</p>
-                      <h2 className="font-semibold">{u.name}</h2>
-                    </div>
+        <div className="space-y-3">
+          {unified.map((u) => {
+            const kindLabel = getLabel(INVENTORY_KIND_LABELS, u.kind, u.kind);
+            return (
+              <div key={`${u.kind}-${u.id}`} className="overflow-hidden rounded-lg border bg-white shadow-sm">
+                <div className="flex gap-4 p-4">
+                  <Link href={u.href} className="w-[170px] shrink-0">
+                    {u.imagePath ? (
+                      <img src={uploadUrl(u.imagePath) ?? ""} alt={u.name} className="h-[170px] w-[170px] rounded object-cover" />
+                    ) : (
+                      <div className="flex h-[170px] min-h-[150px] w-[170px] items-center justify-center rounded bg-gray-100 text-center text-sm text-gray-400">Fotoğraf eklenmedi</div>
+                    )}
+                  </Link>
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <p className="text-xs uppercase tracking-wide text-gray-500">
+                      {u.area ? `${kindLabel} · ${u.area}` : kindLabel}
+                    </p>
+                    <h2 className="text-xl font-bold">
+                      <Link href={u.href} className="hover:underline">{u.name}</Link>
+                    </h2>
+                    <p className="text-sm text-gray-700">{u.subtitle}</p>
                     <StatusBadge text={u.statusLabel} tone={u.statusTone} />
                   </div>
-                  <p className="text-sm text-gray-700">{u.subtitle}</p>
-                  {u.area && <p className="text-sm text-gray-600">Alan: {u.area}</p>}
+                </div>
+                <div className="flex items-center justify-between border-t px-4 py-3">
+                  <ContributorBadge name={u.createdBy?.displayName} avatarColor={u.createdBy?.avatarColor} label="Ekleyen" />
+                  <Link href={u.href} className="text-sm font-medium text-blue-600 hover:underline">Detay →</Link>
                 </div>
               </div>
-            </Link>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>

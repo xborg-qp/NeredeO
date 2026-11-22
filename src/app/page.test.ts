@@ -1,5 +1,7 @@
-// Sade: Ana envanter sayfasının başlık, filtre paneli ve çip düzenini doğrular.
-// Teknik: Servisler vi.hoisted ile taklit edilir, next/link props döndürür; sayfa doğrudan çağrılıp React çıktısı JSON.stringify ile incelenir; DOM bağımlılığı eklenmez.
+// Sade: Ana envanter sayfasının başlık, filtre, kart ve boş durum düzenini doğrular.
+// Teknik: Servisler vi.hoisted ile taklit edilir, next/link <a> üretir; sayfa doğrudan çağrılıp React çıktısı JSON.stringify ile, alt bileşen metinleri react-dom/server ile incelenir; DOM bağımlılığı eklenmez.
+import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Contributor = { displayName: string; avatarColor: string | null };
@@ -28,9 +30,14 @@ const { listInventory, listAreas, listStatuses } = vi.hoisted(() => ({
   listStatuses: vi.fn(async (): Promise<StatusRow[]> => []),
 }));
 
-vi.mock("next/link", () => ({
-  default: (props: { href: string; children: unknown }) => props,
-}));
+vi.mock("next/link", async () => {
+  const { createElement } = await import("react");
+  return {
+    default: (props: { href: string; children: unknown }) =>
+      createElement("a", { href: props.href }, props.children as ReactNode),
+  };
+});
+vi.mock("@/components/EmptyStateLottie", () => ({ default: () => "LOTTIE" }));
 vi.mock("@/services/item.service", () => ({ listInventory }));
 vi.mock("@/services/admin.service", () => ({ listAreas, listStatuses }));
 
@@ -51,6 +58,11 @@ const entries: InventoryRow[] = [
 async function render(params: HomeParams = {}) {
   const element = await HomePage({ searchParams: Promise.resolve(params) });
   return JSON.stringify(element);
+}
+
+async function renderHtml(params: HomeParams = {}) {
+  const element = await HomePage({ searchParams: Promise.resolve(params) });
+  return renderToStaticMarkup(element);
 }
 
 describe("ana envanter sayfası görsel düzeni", () => {
@@ -79,5 +91,44 @@ describe("ana envanter sayfası görsel düzeni", () => {
     expect(out).toContain("Arızalı / Sorunlu");
     expect(out).toContain('"href":"/?q=masa&status=arizali"');
     expect(out).toContain('"href":"/"');
+  });
+
+  it("kayıtlar tek satırlık büyük kartlarla çizilir", async () => {
+    const out = await render();
+
+    expect(out).toContain("w-[170px]");
+    expect(out).toContain("text-xl font-bold");
+    expect(out).toContain("border-t");
+    expect(out).toContain("Detay →");
+    expect(out).not.toContain("sm:grid-cols-2");
+  });
+
+  it("görseli olmayan kayıtta yer tutucu, katkı sahibi yoksa Bilinmiyor görünür", async () => {
+    const html = await renderHtml();
+
+    expect(html).toContain("Fotoğraf eklenmedi");
+    expect(html).toContain("Bilinmiyor");
+  });
+
+  it("hiç kayıt yoksa ayrı boş durum ve ilk kayıt bağlantısı görünür", async () => {
+    listInventory.mockResolvedValue([]);
+
+    const out = await render();
+    const html = await renderHtml();
+
+    expect(out).toContain("Henüz envanter kaydı yok.");
+    expect(out).toContain("İlk kaydı ekle");
+    expect(out).toContain('"href":"/admin/items/new"');
+    expect(html).toContain("LOTTIE");
+  });
+
+  it("filtre sonucu boşsa filtre boş mesajı görünür", async () => {
+    const out = await render({ kind: "consumable" });
+    const html = await renderHtml({ kind: "consumable" });
+
+    expect(out).toContain("Filtrelerle eşleşen kayıt yok.");
+    expect(out).toContain("Filtreleri temizle");
+    expect(out).not.toContain("Henüz envanter kaydı yok.");
+    expect(html).toContain("LOTTIE");
   });
 });
