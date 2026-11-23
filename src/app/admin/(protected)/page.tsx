@@ -39,14 +39,16 @@ export default async function AdminPage({
   return (
     <div className="space-y-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <h1 className="text-2xl font-bold">Eşya Yönetimi</h1>
-          <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
-            <span className="mr-1 inline-block h-2 w-2 rounded-full bg-green-600" />
-            {`${rows.length} kayıt`}
-          </span>
+        <div>
+          <div className="flex items-center gap-3">
+            <h1 className="text-2xl font-bold">Eşya Yönetimi</h1>
+            <span className="rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-sm font-semibold text-blue-700">
+              <span className="mr-1 inline-block h-2 w-2 rounded-full bg-green-600" />
+              {`${rows.length} kayıt`}
+            </span>
+          </div>
+          <p className="text-gray-600">Eşyaları ekleyin, düzenleyin veya silin.</p>
         </div>
-        <p className="text-gray-600">Eşyaları ekleyin, düzenleyin veya silin.</p>
         <Link href="/admin/items/new" className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">+ Yeni Eşya</Link>
       </div>
 

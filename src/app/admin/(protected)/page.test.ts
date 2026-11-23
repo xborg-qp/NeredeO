@@ -48,13 +48,18 @@ describe("admin eşya yönetimi", () => {
     expect(html).toContain("1 kayıt");
     expect(html).toContain("bg-green-600");
     expect(html).not.toContain("<table");
+    expect(html).toContain("Eşya Yönetimi");
     const heading = html.indexOf("Eşya Yönetimi");
     const badge = html.indexOf("1 kayıt");
     const description = html.indexOf("Eşyaları ekleyin, düzenleyin veya silin.");
     const button = html.indexOf("+ Yeni Eşya");
+    expect(heading).toBeGreaterThan(-1);
     expect(badge).toBeGreaterThan(heading);
     expect(badge).toBeLessThan(description);
     expect(badge).toBeLessThan(button);
+    expect(html).toMatch(/<div class="flex items-center gap-3">/);
+    expect(html).toMatch(/<h1 class="text-2xl font-bold">Eşya Yönetimi<\/h1>/);
+    expect(html).toMatch(/<p class="text-gray-600">Eşyaları/);
   });
 
   it("arama açık, diğer alanlar panelde, çipler kaldırılabilir", async () => {
