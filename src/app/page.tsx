@@ -1,14 +1,16 @@
 // Sade: Ana envanter sayfasını çizer; kayıt sayısı rozeti, katlanır filtreler, çipler, tek satır kartlar ve iki boş durum gösterir.
-// Teknik: listInventory + listAreas + listStatuses paralel okunur; presentationFor türe göre durum etiketi/renk üretir; q/area/kind/status searchParams Promise'inden filtrelenir; inventoryChips/inventoryQuery çip ve URL'leri üretir; form key'i filtrelerden türetilerek kontrolsüz alanların aynı rota geçişinde bayat kalmaması sağlanır; ham entries boşsa ilk kayıt, filtre boşsa temizleme durumu seçilir; görsel yolu uploadUrl() ile basePath'e uyarlanır; EmptyStateLottie/ContributorBadge/StatusBadge kartları süsler.
+// Teknik: listInventory + listAreas + listStatuses paralel okunur; presentationFor türe göre durum etiketi/renk üretir; q/area/kind/status searchParams Promise'inden filtrelenir; inventoryChips/inventoryQuery çip ve URL'leri üretir; form key'i filtrelerden türetilerek kontrolsüz alanların aynı rota geçişinde bayat kalmaması sağlanır; filtre sonucu paginate ile 50'şer sayfaya bölünür ve PaginationControls filtreli base ile çizilir; ham entries boşsa ilk kayıt, filtre boşsa temizleme durumu seçilir; görsel yolu uploadUrl() ile basePath'e uyarlanır; EmptyStateLottie/ContributorBadge/StatusBadge kartları süsler.
 import Link from "next/link";
 import ContributorBadge from "@/components/ContributorBadge";
 import EmptyStateLottie from "@/components/EmptyStateLottie";
+import PaginationControls from "@/components/PaginationControls";
 import { StatusBadge, type StatusTone } from "@/components/StatusBadge";
 import { listAreas, listStatuses } from "@/services/admin.service";
 import { listInventory, type InventoryEntry } from "@/services/item.service";
 import { INVENTORY_KIND_LABELS, getLabel } from "@/lib/domain";
 import { inventoryChips, inventoryQuery, type InventoryFilterValues } from "@/lib/inventoryFilters";
 import { getItemStatusPresentation, matchesItemStatusFilter } from "@/lib/itemStatus";
+import { paginate, readPage } from "@/lib/pagination";
 import { uploadUrl } from "@/lib/paths";
 
 const EMPTY_FILTERS: InventoryFilterValues = { q: "", kind: "", area: "", status: "" };
@@ -42,9 +44,9 @@ function presentationFor(
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; area?: string; kind?: string; status?: string }>;
+  searchParams: Promise<{ q?: string; area?: string; kind?: string; status?: string; page?: string | string[] }>;
 }) {
-  const { q = "", area = "", kind = "", status = "" } = await searchParams;
+  const { q = "", area = "", kind = "", status = "", page: rawPage } = await searchParams;
   const [entries, areas, statuses] = await Promise.all([listInventory(), listAreas(), listStatuses()]);
   const statusLabels = Object.fromEntries(statuses.map((s) => [s.key, s.label]));
   const ql = q.trim().toLocaleLowerCase("tr-TR");
@@ -78,6 +80,8 @@ export default async function HomePage({
     return true;
   });
 
+  const probe = paginate(unified, 1);
+  const paged = paginate(unified, readPage(rawPage, probe.pageCount));
   const chips = inventoryChips({ q, kind, area, status });
 
   return (
@@ -158,7 +162,7 @@ export default async function HomePage({
         </div>
       ) : (
         <div className="space-y-3">
-          {unified.map((u) => {
+          {paged.items.map((u) => {
             const kindLabel = getLabel(INVENTORY_KIND_LABELS, u.kind, u.kind);
             return (
               <div key={`${u.kind}-${u.id}`} className="overflow-hidden rounded-lg border bg-white shadow-sm">
@@ -192,6 +196,7 @@ export default async function HomePage({
           })}
         </div>
       )}
+      <PaginationControls base={inventoryQuery({ q, kind, area, status })} result={paged} />
     </div>
   );
 }

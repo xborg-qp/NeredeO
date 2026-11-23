@@ -1,11 +1,13 @@
 // Sade: Eşya envanterini rozetli başlık, katlanır filtre, çipler ve tek satır kartlarla listeler.
-// Teknik: readListFilters searchParams'ı okur; listItems/listAreas/listStatuses paralel okunur; alan adı ve Türkçe küçük harfli q name/category/area içinde aranır; form key'i filtrelerden türetilir; ham liste boşsa ilk kayıt, filtre boşsa temizleme durumu gösterilir; görsel uploadUrl() ile basePath'e uyarlanır ve tüm kart bağlantıları /items/[id] adresine gider.
+// Teknik: readListFilters searchParams'ı okur; listItems/listAreas/listStatuses paralel okunur; alan adı ve Türkçe küçük harfli q name/category/area içinde aranır; form key'i filtrelerden türetilir; filtre sonucu paginate ile 50'şer sayfaya bölünür ve PaginationControls filtreli base ile çizilir; ham liste boşsa ilk kayıt, filtre boşsa temizleme durumu gösterilir; görsel uploadUrl() ile basePath'e uyarlanır ve tüm kart bağlantıları /items/[id] adresine gider.
 import Link from "next/link";
 import ContributorBadge from "@/components/ContributorBadge";
 import EmptyStateLottie from "@/components/EmptyStateLottie";
+import PaginationControls from "@/components/PaginationControls";
 import { StatusBadge } from "@/components/StatusBadge";
 import { getItemStatusPresentation } from "@/lib/itemStatus";
 import { listChips, listFormKey, listQuery, readListFilters } from "@/lib/listFilters";
+import { paginate, readPage } from "@/lib/pagination";
 import { uploadUrl } from "@/lib/paths";
 import { listAreas, listStatuses } from "@/services/admin.service";
 import { listItems } from "@/services/item.service";
@@ -13,9 +15,10 @@ import { listItems } from "@/services/item.service";
 export default async function ItemsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; type?: string; area?: string }>;
+  searchParams: Promise<{ q?: string; type?: string; area?: string; page?: string | string[] }>;
 }) {
-  const filters = readListFilters(await searchParams);
+  const params = await searchParams;
+  const filters = readListFilters(params);
   const [items, areas, statuses] = await Promise.all([listItems(), listAreas(), listStatuses()]);
   const labels = Object.fromEntries(statuses.map((s) => [s.key, s.label]));
   const ql = filters.q.trim().toLocaleLowerCase("tr-TR");
@@ -26,6 +29,8 @@ export default async function ItemsPage({
     return `${item.name} ${item.category ?? ""} ${item.area.name}`.toLocaleLowerCase("tr-TR").includes(ql);
   });
 
+  const probe = paginate(rows, 1);
+  const paged = paginate(rows, readPage(params.page, probe.pageCount));
   const chips = listChips("/items", filters);
 
   return (
@@ -94,7 +99,7 @@ export default async function ItemsPage({
         </div>
       ) : (
         <div className="space-y-3">
-          {rows.map((item) => {
+          {paged.items.map((item) => {
             const href = `/items/${item.id}`;
             const presentation = getItemStatusPresentation(item.status, item.quantityAvailable, item.quantityTotal, labels);
             return (
@@ -127,6 +132,7 @@ export default async function ItemsPage({
           })}
         </div>
       )}
+      <PaginationControls base={listQuery("/items", filters)} result={paged} />
     </div>
   );
 }
