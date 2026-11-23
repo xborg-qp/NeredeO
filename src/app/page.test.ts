@@ -94,7 +94,9 @@ describe("ana envanter sayfası görsel düzeni", () => {
     const html = await renderHtml({ q: "masa", status: "arizali" });
     const form = html.slice(html.indexOf("<form"), html.indexOf("</form>"));
 
-    expect(html).toContain("Filtrele ▾");
+    expect(html).toContain("Filtrele");
+    expect(html).not.toContain("Filtrele ▾");
+    expect(html).toMatch(/<summary[^>]*>Filtrele<\/summary>/);
     expect(html).not.toContain('>Filtreler ▾<');
     expect(form).toContain("Uygula");
     expect(form).toContain("Arama: masa");

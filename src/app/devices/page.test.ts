@@ -103,7 +103,9 @@ describe("cihazlar listesi görsel düzeni", () => {
     const form = html.slice(html.indexOf("<form"), html.indexOf("</form>"));
 
     expect(listDevices).toHaveBeenCalledWith({ type: "COMPUTER", search: "dell" });
-    expect(form).toContain("Filtrele ▾");
+    expect(form).toContain("Filtrele");
+    expect(form).not.toContain("Filtrele ▾");
+    expect(form).toMatch(/<summary[^>]*>Filtrele<\/summary>/);
     expect(form).toContain("Uygula");
     expect(form).toContain('name="type"');
     expect(form).toContain("Tür: Bilgisayar");

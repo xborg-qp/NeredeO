@@ -64,7 +64,9 @@ describe("admin eşya yönetimi", () => {
 
   it("arama açık, diğer alanlar panelde, çipler kaldırılabilir", async () => {
     const html = await render({ q: "dremel", area: "1", status: "aktif", createdBy: "Ahmet", error: "notfound" });
-    expect(html).toContain("Filtrele ▾");
+    expect(html).toContain("Filtrele");
+    expect(html).not.toContain("Filtrele ▾");
+    expect(html).toMatch(/<summary[^>]*>Filtrele<\/summary>/);
     expect(html).toContain("Durum: Aktif / Stokta");
     expect(html).toContain("Alan: Atölye A");
     expect(html).toContain("Ekleyen: Ahmet");

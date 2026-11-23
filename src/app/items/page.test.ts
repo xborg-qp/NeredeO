@@ -99,7 +99,9 @@ describe("eşyalar listesi görsel düzeni", () => {
   it("arama açık, alan panelde, çipler kaldırılabilir", async () => {
     const html = await renderHtml({ q: "matkap", area: "Robotik Atölyesi" });
 
-    expect(html).toContain("Filtrele ▾");
+    expect(html).toContain("Filtrele");
+    expect(html).not.toContain("Filtrele ▾");
+    expect(html).toMatch(/<summary[^>]*>Filtrele<\/summary>/);
     expect(html).toContain("Uygula");
     expect(html).toContain("Arama: matkap");
     expect(html).toContain("Alan: Robotik Atölyesi");

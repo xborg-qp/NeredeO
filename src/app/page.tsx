@@ -97,7 +97,7 @@ export default async function HomePage({
         <div className="mt-3 border-t pt-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <details>
-              <summary className="cursor-pointer text-sm font-medium text-gray-700">Filtrele ▾</summary>
+              <summary className="cursor-pointer text-sm font-medium text-gray-700">Filtrele</summary>
               <div className="mt-3 grid gap-3 md:grid-cols-3">
                 <select name="kind" defaultValue={kind} className="rounded border px-3 py-2">
                   <option value="">Tüm Türler</option>
