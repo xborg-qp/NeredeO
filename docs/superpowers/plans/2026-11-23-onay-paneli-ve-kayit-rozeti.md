@@ -179,7 +179,8 @@ it("öğrenci üç öneri kartını ve talep özetini görür", async () => {
   for (const href of ["/admin/items/new", "/admin/devices/new", "/admin/consumables/new"]) {
     expect(html).toContain(`href="${href}"`);
   }
-  expect(html).toContain("Bekleyen");
+  expect(html).toContain("Bekliyor");
+  expect(html).not.toContain("Bekleyen");
   expect(html).toContain("Onaylandı");
   expect(html).toContain("Reddedildi");
   expect(html).not.toContain("İptal");
@@ -295,7 +296,7 @@ Expected: testler geçer (50 dosya / 360 test: mevcut 49 dosya / 356 test + 4 ye
 Run: `bash scripts/dev/start-dev-linux.sh`, ardından:
 - Kimliksiz: `curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://localhost:3000/onay-paneli` → `307` ve `/login`.
 - Rol bazlı oturum: `/tmp/opencode/` altında geçici bir CommonJS Node betiği yaz. Betik `.env` satırlarını `fs.readFileSync` ile okuyup `process.env`'e atar (değerleri yazmaz/basmaz), `PrismaClient`'ı `require("@prisma/client")` ile alır, `user.findFirst({ where: { role } })` ile USER ve SUPER_ADMIN kayıtlarını bulur, `randomBytes(32).toString("base64url")` token üretir, `createHash("sha256").update(token).digest("hex")` özetini `session.create({ data: { userId, tokenHash, expiresAt: Date.now()+12*60*60*1000 } })` ile yazar ve ham token'ı `/tmp/opencode/user.cookie` / `/tmp/opencode/admin.cookie` dosyalarına `neredeo_admin=<token>` biçiminde kaydeder. Token'ı stdout'a basma; betik ve cookie dosyaları depoya girmez. `curl -b /tmp/opencode/user.cookie ...` ve `curl -b /tmp/opencode/admin.cookie ...` ile istek at.
-- `USER`: `/onay-paneli` → 200, HTML'de `Onay Paneli`, üç öneri `href`'i, `Bekleyen`/`Onaylandı`/`Reddedildi` ve tek `Onay Paneli` menü bağlantısı; `/admin` → 307 `/requests`.
+- `USER`: `/onay-paneli` → 200, HTML'de `Onay Paneli`, üç öneri `href`'i, `statusPresentation()` etiketleri `Bekliyor`/`Onaylandı`/`Reddedildi` ve tek `Onay Paneli` menü bağlantısı; `Bekleyen` görünmez; `/admin` → 307 `/requests`.
 - `SUPER_ADMIN`: `/admin` → 200, HTML'de `Eşya Yönetimi` başlığından hemen sonra `n kayıt` rozeti ve `Filtrele` var; `Filtrele ▾` yok. Aynı kontrol `/`, `/items` ve `/devices` sayfalarında da yapılır.
 - Geçici cookie dosyalarını ve betiği `/tmp/opencode/` içinde bırak veya sil; depoya ekleme.
 
