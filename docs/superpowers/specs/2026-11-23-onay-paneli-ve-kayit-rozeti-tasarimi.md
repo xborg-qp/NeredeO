@@ -1,6 +1,6 @@
 # Onay Paneli + Kayıt Rozeti — Kısa Tasarım
 
-Tarih: 2026-11-23 · Durum: **onay bekliyor** · Yeni klasör: `NeredeO`
+Tarih: 2026-11-23 · Durum: **onaylandı ve uygulandı** · Yeni klasör: `NeredeO`
 
 ## Niyet / neden
 
@@ -76,3 +76,12 @@ Kullanıcı üç kapsam sorusunu `Yeni sayfa /onay-paneli`, `Üç kart + talep �
 ## Ek karar — Filtrele başlığındaki son üçgen (2026-11-23)
 
 Kullanıcı, `Filtrele ▾` başlığında iki üçgen birden göründüğünü bildirdi: `<details>` öğesinin tarayıcı öntanımlı **baştaki** işareti korunacak, kelimenin **sonundaki** yazı karakteri `▾` kaldırılacak. Kapsamı dört sayfa olarak seçti: `/`, `/items`, `/devices`, `/admin`. `<details>/<summary>` yapısı, panel içeriği ve davranışı değişmez; yalnızca `<summary>` metni `Filtrele ▾` → `Filtrele` olur. Bu iş planın 4. görevi olarak son doğrulamadan önce yapılır; önceki tasarım notlarındaki `Filtrele ▾` metinleri o tarihte alınmış kararların kaydıdır, geriye dönük değiştirilmez.
+
+## Doğrulama ve smoke kaydı — 2026-11-23 (Task 5)
+
+- `npm test`: **50 dosya / 360 test PASS**.
+- `npx tsc --noEmit --incremental false`: **temiz**.
+- `npm run lint`: **0 hata / 12 uyarı** (mevcut kabul edilen).
+- `npm run build`: **PASS** (`✓ Generating static pages using 15 workers (22/22)`, `/onay-paneli` route üretildi).
+- Build bloğu, task worktree'inde `node_modules` symlink'i nedeniyle geçmişti; controller gerçek kopya (`cp -a`) yaptı, build yeniden **PASS** oldu.
+- Smoke (dev server): kimliksiz `/onay-paneli` → **307 → `/login`**; USER `/onay-paneli` → **200** (`Onay Paneli`, üç kart href, `Bekliyor`/`Onaylandı`/`Reddedildi`, `Bekleyen` yok, tek menü linki); USER `/admin` → **307 → `/requests`**; SUPER_ADMIN `/admin` → **200** (rozet `Eşya Yönetimi` başlık+badge aynı satırda, `Filtrele` var / `Filtrele ▾` yok); SA aynı `Filtrele` kontrolü `/`, `/items`, `/devices` → geçti.
