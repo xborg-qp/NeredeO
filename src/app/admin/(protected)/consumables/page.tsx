@@ -1,14 +1,18 @@
 // Sade: Sarfları yönetim listesinde gösterir; silme düğmesi sunar.
-// Teknik: assertAdminAccess; listConsumables; deleteConsumableAction; düzenleme/ekleme bağlantıları; ?error sorgusu.
+// Teknik: assertAdminAccess; listConsumables; deleteConsumableAction; filtre sonucu paginate ile 50'şer sayfaya bölünür ve PaginationControls çizilir; düzenleme/ekleme bağlantıları; ?error sorgusu.
 import Link from "next/link";
 import { deleteConsumableAction } from "@/app/actions";
 import ContributorBadge from "@/components/ContributorBadge";
+import PaginationControls from "@/components/PaginationControls";
 import { CONSUMABLE_TYPE_LABELS_FULL, CONSUMABLE_UNIT_LABELS, MATERIAL_TAG_LABELS, getLabel } from "@/lib/domain";
+import { paginate, readPage } from "@/lib/pagination";
 import { listConsumables } from "@/services/consumable.service";
 
-export default async function AdminConsumablesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function AdminConsumablesPage({ searchParams }: { searchParams: Promise<{ error?: string; page?: string | string[] }> }) {
+  const { error, page: rawPage } = await searchParams;
   const items = await listConsumables();
+  const probe = paginate(items, 1);
+  const paged = paginate(items, readPage(rawPage, probe.pageCount));
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -20,7 +24,7 @@ export default async function AdminConsumablesPage({ searchParams }: { searchPar
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-left"><tr><th className="p-3">Ad</th><th className="p-3">Tür</th><th className="p-3">Birim</th><th className="p-3">Etiket</th><th className="p-3">Renk</th><th className="p-3">Stok</th><th className="p-3">Ekleyen</th><th className="p-3">İşlemler</th></tr></thead>
           <tbody>
-            {items.map((c) => {
+            {paged.items.map((c) => {
               const del = deleteConsumableAction.bind(null, c.id);
               return (
                 <tr key={c.id} className="border-t">
@@ -43,10 +47,11 @@ export default async function AdminConsumablesPage({ searchParams }: { searchPar
                 </tr>
               );
             })}
-            {items.length === 0 && <tr><td className="p-4 text-gray-600" colSpan={8}>Henüz kayıt yok.</td></tr>}
+            {paged.total === 0 && <tr><td className="p-4 text-gray-600" colSpan={8}>Henüz kayıt yok.</td></tr>}
           </tbody>
         </table>
       </div>
+      <PaginationControls base="/admin/consumables" result={paged} />
     </div>
   );
 }

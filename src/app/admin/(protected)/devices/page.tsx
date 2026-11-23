@@ -1,15 +1,19 @@
 // Sade: Cihazları yönetim listesinde gösterir; silme düğmesi sunar.
-// Teknik: assertAdminAccess; listDevices; deleteDeviceAction; küçük görsel uploadUrl ile; arıza sayısı ve durum rozeti.
+// Teknik: assertAdminAccess; listDevices; deleteDeviceAction; filtre sonucu paginate ile 50'şer sayfaya bölünür ve PaginationControls çizilir; küçük görsel uploadUrl ile; arıza sayısı ve durum rozeti.
 import Link from "next/link";
 import { deleteDeviceAction } from "@/app/actions";
 import ContributorBadge from "@/components/ContributorBadge";
+import PaginationControls from "@/components/PaginationControls";
 import { DEVICE_TYPE_LABELS_FULL, PRINTER_OPERATIONAL_LABELS, getLabel } from "@/lib/domain";
+import { paginate, readPage } from "@/lib/pagination";
 import { uploadUrl } from "@/lib/paths";
 import { listDevices } from "@/services/device.service";
 
-export default async function AdminDevicesPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function AdminDevicesPage({ searchParams }: { searchParams: Promise<{ error?: string; page?: string | string[] }> }) {
+  const { error, page: rawPage } = await searchParams;
   const devices = await listDevices();
+  const probe = paginate(devices, 1);
+  const paged = paginate(devices, readPage(rawPage, probe.pageCount));
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -25,7 +29,7 @@ export default async function AdminDevicesPage({ searchParams }: { searchParams:
         <table className="min-w-full text-sm">
           <thead className="bg-gray-50 text-left"><tr><th className="p-3">Cihaz</th><th className="p-3">Tür</th><th className="p-3">Alan</th><th className="p-3">Durum</th><th className="p-3">Arıza</th><th className="p-3">Ekleyen</th><th className="p-3">İşlemler</th></tr></thead>
           <tbody>
-            {devices.map((device) => {
+            {paged.items.map((device) => {
               const del = deleteDeviceAction.bind(null, device.id);
               return (
                 <tr key={device.id} className="border-t">
@@ -52,10 +56,11 @@ export default async function AdminDevicesPage({ searchParams }: { searchParams:
                 </tr>
               );
             })}
-            {devices.length === 0 && <tr><td className="p-4 text-gray-600" colSpan={7}>Henüz cihaz yok.</td></tr>}
+            {paged.total === 0 && <tr><td className="p-4 text-gray-600" colSpan={7}>Henüz cihaz yok.</td></tr>}
           </tbody>
         </table>
       </div>
+      <PaginationControls base="/admin/devices" result={paged} />
     </div>
   );
 }

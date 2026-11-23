@@ -1,13 +1,15 @@
 // Sade: Admin eşya yönetimini kart listesi olarak çizer; pano, filtreler ve iki boş durum gösterir.
-// Teknik: listItems/listAreas/listStatuses/getAdminDashboard paralel okunur; readAdminItemFilters/filterAdminItems filtreler; adminItemChips/adminItemFormKey çip ve form anahtarını üretir; görsel yolu uploadUrl ile basePath'e uyarlanır; silme deleteItemAction.bind ile function action olarak bağlanır; React 19 sözleşmesi için filtre formunda action/method/target yoktur.
+// Teknik: listItems/listAreas/listStatuses/getAdminDashboard paralel okunur; readAdminItemFilters/filterAdminItems filtreler; adminItemChips/adminItemFormKey çip ve form anahtarını üretir; filtre sonucu paginate ile 50'şer sayfaya bölünür ve PaginationControls filtreli base ile çizilir; görsel yolu uploadUrl ile basePath'e uyarlanır; silme deleteItemAction.bind ile function action olarak bağlanır; React 19 sözleşmesi için filtre formunda action/method/target yoktur.
 import Link from "next/link";
 import { deleteItemAction } from "@/app/actions";
 import ContributorBadge from "@/components/ContributorBadge";
 import EmptyStateLottie from "@/components/EmptyStateLottie";
+import PaginationControls from "@/components/PaginationControls";
 import { StatusBadge } from "@/components/StatusBadge";
-import { adminItemChips, adminItemFormKey, filterAdminItems, readAdminItemFilters } from "@/lib/adminItemFilters";
+import { adminItemChips, adminItemFormKey, adminItemQuery, filterAdminItems, readAdminItemFilters } from "@/lib/adminItemFilters";
 import { STATUS_FILTER_LABELS } from "@/lib/inventoryFilters";
 import { getItemStatusPresentation } from "@/lib/itemStatus";
+import { paginate, readPage } from "@/lib/pagination";
 import { uploadUrl } from "@/lib/paths";
 import { getAdminDashboard, listAreas, listStatuses } from "@/services/admin.service";
 import { listItems } from "@/services/item.service";
@@ -20,9 +22,10 @@ const errors: Record<string, string> = {
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; q?: string; area?: string; status?: string; createdBy?: string }>;
+  searchParams: Promise<{ error?: string; q?: string; area?: string; status?: string; createdBy?: string; page?: string | string[] }>;
 }) {
-  const filters = readAdminItemFilters(await searchParams);
+  const params = await searchParams;
+  const filters = readAdminItemFilters(params);
   const [items, areas, statuses, dashboard] = await Promise.all([
     listItems(),
     listAreas(),
@@ -31,6 +34,8 @@ export default async function AdminPage({
   ]);
   const statusLabels = Object.fromEntries(statuses.map((s) => [s.key, s.label]));
   const rows = filterAdminItems(items, filters, statusLabels);
+  const probe = paginate(rows, 1);
+  const paged = paginate(rows, readPage(params.page, probe.pageCount));
   const chips = adminItemChips(filters, (id) => areas.find((a) => a.id === Number(id))?.name ?? id);
   const contributors = Array.from(
     new Set(items.map((row) => row.createdBy?.displayName).filter((name): name is string => Boolean(name)))
@@ -132,7 +137,7 @@ export default async function AdminPage({
         </div>
       ) : (
         <div className="space-y-3">
-          {rows.map((item) => {
+          {paged.items.map((item) => {
             const presentation = getItemStatusPresentation(item.status, item.quantityAvailable, item.quantityTotal, statusLabels);
             return (
               <div key={item.id} className="overflow-hidden rounded-lg border bg-white shadow-sm">
@@ -167,6 +172,7 @@ export default async function AdminPage({
           })}
         </div>
       )}
+      <PaginationControls base={adminItemQuery(filters)} result={paged} />
     </div>
   );
 }
