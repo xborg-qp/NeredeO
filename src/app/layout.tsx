@@ -1,5 +1,5 @@
 // Sade: Tüm sayfaların ortak iskeletini kurar; üst menüyü giriş durumuna ve Rolle göre şekillendirir.
-// Teknik: getActor + can("admin:access") yönetim kapısını belirler; admin bekleyen talep sayısını listPendingRequests ile alır; isProposalActor öğrenciye "Onaya Gönder" bağlantılarını gösterir; logoutAction formu çıkış yapar; metadata tarayıcı başlığını ayarlar.
+// Teknik: getActor + can("admin:access") yönetim kapısını belirler; admin bekleyen talep sayısını listPendingRequests ile alır; isProposalActor öğrenciye tek "Onay Paneli" bağlantısını gösterir; logoutAction formu çıkış yapar; metadata tarayıcı başlığını ayarlar.
 import type { Metadata } from "next";
 import Link from "next/link";
 import "./globals.css";
@@ -35,13 +35,7 @@ export default async function RootLayout({
               <Link href="/items" className="hover:underline">Eşyalar</Link>
               {proposing && <Link href="/requests" className="hover:underline">Taleplerim</Link>}
               {proposing && <Link href="/student-profile" className="hover:underline">Öğrenci Bilgilerim</Link>}
-              {proposing && (
-                <>
-                  <Link href="/admin/items/new" className="hover:underline">Onaya Gönder · Eşya</Link>
-                  <Link href="/admin/devices/new" className="hover:underline">Onaya Gönder · Cihaz</Link>
-                  <Link href="/admin/consumables/new" className="hover:underline">Onaya Gönder · Sarf</Link>
-                </>
-              )}
+              {proposing && <Link href="/onay-paneli" className="hover:underline">Onay Paneli</Link>}
               {admin && (
                 <Link href="/admin" className="hover:underline">Yönetim Paneli</Link>
               )}

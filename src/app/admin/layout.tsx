@@ -1,8 +1,7 @@
 // Sade: Yönetim bölümünün sekmeli menüsünü kurar; giriş yoksa login sayfasına yönlendirir.
-// Teknik: getActor + can("admin:access") menü gruplarını belirler; isProposalActor öğrenciye sadece "Onaya Gönder" sekmesini gösterir; /admin alt sayfalarını sarar.
+// Teknik: getActor + can("admin:access") menü gruplarını belirler; grup boşsa menü gösterilmez; /admin alt sayfalarını sarar.
 import AdminNavTabs from "@/components/AdminNavTabs";
 import { redirect } from "next/navigation";
-import { isProposalActor } from "@/lib/adminAccess";
 import { can, getActor } from "@/services/authorization";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -39,23 +38,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           },
         ]
       : []),
-    ...(isProposalActor(actor)
-      ? [
-          {
-            title: "Onaya Gönder",
-            links: [
-              { href: "/admin/items/new", label: "Yeni Eşya Önerisi" },
-              { href: "/admin/devices/new", label: "Yeni Cihaz Önerisi" },
-              { href: "/admin/consumables/new", label: "Yeni Sarf Önerisi" },
-            ],
-          },
-        ]
-      : []),
   ];
 
   return (
     <div className="space-y-4">
-      <AdminNavTabs groups={groups} />
+      {groups.length > 0 && <AdminNavTabs groups={groups} />}
       {children}
     </div>
   );

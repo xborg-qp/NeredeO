@@ -25,8 +25,10 @@ describe("Faz 3 Adım 3 rol navigasyonu ve rota kapıları", () => {
     expect(layout).toMatch(/\{\s*proposing\s*&&\s*<Link[^>]*href="\/requests"/);
     expect(layout).not.toMatch(/\{\s*actor\s*&&\s*<Link[^>]*href="\/requests"/);
     expect(layout).toContain("Taleplerim");
-    expect(layout).toContain("Onaya Gönder");
-    expect(layout).toContain("/admin/items/new");
+    expect(layout).toContain('href="/onay-paneli"');
+    expect(layout).toContain("Onay Paneli");
+    expect(layout).not.toContain("Onaya Gönder ·");
+    expect(layout).not.toContain('href="/admin/items/new"');
     expect(layout).toContain("listPendingRequests");
     expect(layout).toContain("Bekleyen talep");
     expect(layout).toContain("logoutAction");
@@ -43,6 +45,8 @@ describe("Faz 3 Adım 3 rol navigasyonu ve rota kapıları", () => {
     expect(nav).toContain('"/admin/requests"');
     expect(nav).toContain('"/admin/audit"');
     expect(nav).toContain("admin:access");
+    expect(nav).not.toContain("Onaya Gönder");
+    expect(nav).toContain("groups.length > 0");
   });
 
   it.each(ADMIN_ONLY_PAGES)("%s yalnızca korumalı admin grubunda bulunur", (route) => {
