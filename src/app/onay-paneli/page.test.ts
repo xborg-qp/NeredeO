@@ -40,7 +40,8 @@ describe("onay paneli", () => {
     for (const href of ["/admin/items/new", "/admin/devices/new", "/admin/consumables/new"]) {
       expect(html).toContain(`href="${href}"`);
     }
-    expect(html).toContain("Bekleyen");
+    expect(html).toContain("Bekliyor");
+    expect(html).not.toContain("Bekleyen");
     expect(html).toContain("Onaylandı");
     expect(html).toContain("Reddedildi");
     expect(html).not.toContain("İptal");

@@ -14,11 +14,7 @@ const PROPOSAL_CARDS = [
   { href: "/admin/consumables/new", tag: "SARF", title: "Yeni Sarf Önerisi" },
 ];
 
-const SUMMARY_STATUSES: Array<{ status: string; label: string }> = [
-  { status: "PENDING", label: "Bekleyen" },
-  { status: "APPROVED", label: "Onaylandı" },
-  { status: "REJECTED", label: "Reddedildi" },
-];
+const SUMMARY_STATUSES: string[] = ["PENDING", "APPROVED", "REJECTED"];
 
 export default async function OnayPaneliPage() {
   const actor = await getActor();
@@ -50,12 +46,12 @@ export default async function OnayPaneliPage() {
         <section className="rounded-lg border bg-white p-4">
           <h2 className="text-lg font-semibold">Talep Özeti</h2>
           <div className="mt-3 space-y-3">
-            {SUMMARY_STATUSES.map(({ status, label }) => {
+            {SUMMARY_STATUSES.map((status) => {
               const presentation = statusPresentation(status);
               const count = requests.filter((request) => request.status === status).length;
               return (
                 <div key={status} className="flex items-center justify-between gap-3">
-                  <StatusBadge text={label} tone={presentation.tone} />
+                  <StatusBadge text={presentation.label} tone={presentation.tone} />
                   <span className="text-xl font-semibold">{count}</span>
                 </div>
               );
