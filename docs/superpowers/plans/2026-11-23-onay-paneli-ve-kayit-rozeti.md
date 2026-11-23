@@ -26,7 +26,8 @@
 
 - Filtrelenmiş kayıt sayısı yanlış konuma düşebilir veya filtre sonucunu yansıtmayabilir → Task 1, Step 1'de rozetin `Eşya Yönetimi` ile açıklama arasındaki konumu ve `1 kayıt` metni pinlenir.
 - Öğrenci olmayan ya da giriş yapmamış biri `/onay-paneli` adresini doğrudan açabilir → Task 3, Step 1'de `REDIRECT:/login` ve `REDIRECT:/admin` testleri.
-- Eski öneri kısayolları bir yerde kalabilir → Task 2, Step 1'de üst menüde `Onaya Gönder ·` / `/admin/items/new` ve admin menüsünde `Onaya Gönder` grubu yasaklanır; Task 4'te canlı HTML kontrolü.
+- Eski öneri kısayolları bir yerde kalabilir → Task 2, Step 1'de üst menüde `Onaya Gönder ·` / `/admin/items/new` ve admin menüsünde `Onaya Gönder` grubu yasaklanır; Task 5'te canlı HTML kontrolü.
+- Filtre başlığında çift üçgen kalabilir → Task 4, Step 1'de dört sayfada da `<summary>` metninin tam olarak `Filtrele` olduğu ve `Filtrele ▾` bulunmadığı pinlenir; Task 5'te canlı HTML kontrolü.
 - Talep özetinde iptal edilen talepler sayılabilir veya etiketler tutarsız olabilir → Task 3, Step 1'de dört durumlu örnek veriyle `CANCELLED`'ın görünmemesi ve üç etiketin varlığı pinlenir.
 - Panel, mevcut öneri formlarına yanlış adres verebilir → Task 3, Step 1'de üç `href` tam olarak doğrulanır; Task 2'de form dosyalarının `isProposalActor` kullanımı korunur.
 
@@ -233,12 +234,56 @@ git add src/app/onay-paneli/page.tsx src/app/onay-paneli/page.test.ts
 git commit -m "feat: add student approval panel page"
 ```
 
-### Task 4: Tam doğrulama, smoke ve kayıt
+### Task 4: Filtrele yazısındaki son ▾ işaretini kaldır
+
+**Files:**
+- Modify: `src/app/page.tsx:100`
+- Modify: `src/app/devices/page.tsx:58`
+- Modify: `src/app/items/page.tsx:49`
+- Modify: `src/app/admin/(protected)/page.tsx:78`
+- Test: `src/app/page.test.ts:97-98`, `src/app/devices/page.test.ts:106`, `src/app/items/page.test.ts:102`, `src/app/admin/(protected)/page.test.ts:67`
+
+**Interfaces:** Mevcut `<details>/<summary>` yapısı korunur; yalnızca `<summary>` metni değişir. Yeni export/servis yok.
+
+- [ ] **Step 1: Dört sayfanın testini yaz (kırmızı)**
+
+Her test dosyasında `Filtrele ▾` bekleyen satırı üç satıra çevrilir (ilgili HTML değişkeni `html` / `form` / `filtered` olabilir):
+
+```ts
+expect(x).toContain("Filtrele");
+expect(x).not.toContain("Filtrele ▾");
+expect(x).toMatch(/<summary[^>]*>Filtrele<\/summary>/);
+```
+
+`src/app/page.test.ts` içindeki `expect(html).not.toContain('>Filtreler ▾<')` satırı korunur.
+
+- [ ] **Step 2: Testlerin kırmızı olduğunu doğrula**
+
+Run: `npx vitest run src/app/page.test.ts src/app/devices/page.test.ts src/app/items/page.test.ts 'src/app/admin/(protected)/page.test.ts'`
+Expected: FAIL — dört dosyada da `Filtrele ▾` hâlâ mevcut.
+
+- [ ] **Step 3: Özet metnini düzelt**
+
+Dört kaynak dosyada `<summary className="cursor-pointer text-sm font-medium text-gray-700">Filtrele ▾</summary>` değerini `<summary className="cursor-pointer text-sm font-medium text-gray-700">Filtrele</summary>` yap. `<details>` öğesi, sınıflar ve panel içeriği aynen kalır; tarayıcının baştaki yerel üçgeni korunur. `// Sade:` / `// Teknik:` notlarını yalnızca metin değişimini yansıtacak şekilde güncelle (gerekirse).
+
+- [ ] **Step 4: Testlerin yeşil olduğunu doğrula**
+
+Run: önce Step 2'deki odaklı komut, sonra bir kez `npm test`.
+Expected: dört dosya geçer; toplam 50 dosya / 360 test geçer.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/app/page.tsx src/app/devices/page.tsx src/app/items/page.tsx 'src/app/admin/(protected)/page.tsx' src/app/page.test.ts src/app/devices/page.test.ts src/app/items/page.test.ts 'src/app/admin/(protected)/page.test.ts'
+git commit -m "fix: drop redundant trailing chevron from filter summaries"
+```
+
+### Task 5: Tam doğrulama, smoke ve kayıt
 
 **Files:**
 - Modify: `docs/superpowers/specs/2026-11-23-onay-paneli-ve-kayit-rozeti-tasarimi.md` (durum satırı + doğrulama sonuçları)
 
-**Interfaces:** Önceki üç görevin çıktıları.
+**Interfaces:** Önceki dört görevin çıktıları.
 
 - [ ] **Step 1: Sunucuyu durdur ve statik kontrolleri çalıştır**
 
@@ -251,7 +296,7 @@ Run: `bash scripts/dev/start-dev-linux.sh`, ardından:
 - Kimliksiz: `curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' http://localhost:3000/onay-paneli` → `307` ve `/login`.
 - Rol bazlı oturum: `/tmp/opencode/` altında geçici bir CommonJS Node betiği yaz. Betik `.env` satırlarını `fs.readFileSync` ile okuyup `process.env`'e atar (değerleri yazmaz/basmaz), `PrismaClient`'ı `require("@prisma/client")` ile alır, `user.findFirst({ where: { role } })` ile USER ve SUPER_ADMIN kayıtlarını bulur, `randomBytes(32).toString("base64url")` token üretir, `createHash("sha256").update(token).digest("hex")` özetini `session.create({ data: { userId, tokenHash, expiresAt: Date.now()+12*60*60*1000 } })` ile yazar ve ham token'ı `/tmp/opencode/user.cookie` / `/tmp/opencode/admin.cookie` dosyalarına `neredeo_admin=<token>` biçiminde kaydeder. Token'ı stdout'a basma; betik ve cookie dosyaları depoya girmez. `curl -b /tmp/opencode/user.cookie ...` ve `curl -b /tmp/opencode/admin.cookie ...` ile istek at.
 - `USER`: `/onay-paneli` → 200, HTML'de `Onay Paneli`, üç öneri `href`'i, `Bekleyen`/`Onaylandı`/`Reddedildi` ve tek `Onay Paneli` menü bağlantısı; `/admin` → 307 `/requests`.
-- `SUPER_ADMIN`: `/admin` → 200, HTML'de `Eşya Yönetimi` başlığından hemen sonra `n kayıt` rozeti ve `Filtrele ▾` var.
+- `SUPER_ADMIN`: `/admin` → 200, HTML'de `Eşya Yönetimi` başlığından hemen sonra `n kayıt` rozeti ve `Filtrele` var; `Filtrele ▾` yok. Aynı kontrol `/`, `/items` ve `/devices` sayfalarında da yapılır.
 - Geçici cookie dosyalarını ve betiği `/tmp/opencode/` içinde bırak veya sil; depoya ekleme.
 
 - [ ] **Step 3: Tasarım notunu güncelle ve commit**

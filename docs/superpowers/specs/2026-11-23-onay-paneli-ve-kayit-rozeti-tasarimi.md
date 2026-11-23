@@ -72,3 +72,7 @@ Telefondan erişim ayrıca doğrulandı: geliştirme sunucusu tüm arayüzlere a
 ## Onay
 
 Kullanıcı üç kapsam sorusunu `Yeni sayfa /onay-paneli`, `Üç kart + talep özeti`, `İkisi de kaldırılsın` şeklinde yanıtladı; uygulama yaklaşımı olarak **A**'yı seçti. Tasarım notu onayı sonrası sıradaki adım `writing-plans`.
+
+## Ek karar — Filtrele başlığındaki son üçgen (2026-11-23)
+
+Kullanıcı, `Filtrele ▾` başlığında iki üçgen birden göründüğünü bildirdi: `<details>` öğesinin tarayıcı öntanımlı **baştaki** işareti korunacak, kelimenin **sonundaki** yazı karakteri `▾` kaldırılacak. Kapsamı dört sayfa olarak seçti: `/`, `/items`, `/devices`, `/admin`. `<details>/<summary>` yapısı, panel içeriği ve davranışı değişmez; yalnızca `<summary>` metni `Filtrele ▾` → `Filtrele` olur. Bu iş planın 4. görevi olarak son doğrulamadan önce yapılır; önceki tasarım notlarındaki `Filtrele ▾` metinleri o tarihte alınmış kararların kaydıdır, geriye dönük değiştirilmez.
