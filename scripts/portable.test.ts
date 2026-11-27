@@ -1,7 +1,8 @@
 // Sade: Paket içi portable betiklerin aktarıldığını ve kök dizinin temiz kaldığını doğrular.
 // Teknik: readFileSync ile paket yolları sözleşmesi sabit değerlerle karşılaştırılır, execFileSync("bash", ["-n", dosya]) sözdizimini doğrular; kök betiklerinin olmaması ve .gitignore satırı da kontrol edilir.
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -63,5 +64,52 @@ describe("portable betikler ve kök düzeni", () => {
   it("çalışma zamanı dizini git tarafından yok sayılıyor", () => {
     const ignore = readFileSync(path.join(ROOT, ".gitignore"), "utf8");
     expect(ignore).toContain("scripts/dev/.run/");
+  });
+});
+
+// Sade: Boş veya boşluklu idle ortam değişkenleri varsayılan süreleri kullanmalı; açık 0 kapatmayı devre dışı bırakmalı.
+// Teknik: idle-server.js geçici dizine kopyalanıp sahte idle-guard/server ile çalıştırılır; createIdleGuard seçenekleri stdout'tan okunur.
+describe("idle sarmalayıcı ortam değişkenleri", () => {
+  function capturedIdleConfig(overrides: Record<string, string>): { idleMs: number; checkMs: number } {
+    const dir = mkdtempSync(path.join(tmpdir(), "neredeo-idle-env-"));
+    writeFileSync(
+      path.join(dir, "idle-guard.js"),
+      "module.exports.createIdleGuard = (opts) => process.stdout.write(JSON.stringify({ idleMs: opts.idleMs, checkMs: opts.checkMs }));\n"
+    );
+    writeFileSync(path.join(dir, "server.js"), "");
+    writeFileSync(
+      path.join(dir, "idle-server.js"),
+      readFileSync(path.join(ROOT, "scripts", "package", "idle-server.js"))
+    );
+
+    const childEnv = { ...process.env };
+    delete childEnv.NEREDEO_IDLE_MINUTES;
+    delete childEnv.NEREDEO_IDLE_CHECK_MS;
+    Object.assign(childEnv, overrides);
+
+    const output = execFileSync(process.execPath, [path.join(dir, "idle-server.js")], {
+      env: childEnv,
+      encoding: "utf8",
+    });
+    return JSON.parse(output.trim());
+  }
+
+  it("boş/boşluklu dakika boş sayılır ve 60 dakikaya düşer; açık 0 kapatmayı devre dışı bırakır", () => {
+    expect(capturedIdleConfig({ NEREDEO_IDLE_MINUTES: "" })).toEqual({
+      idleMs: 60 * 60 * 1000,
+      checkMs: 30000,
+    });
+    expect(capturedIdleConfig({ NEREDEO_IDLE_MINUTES: "  \t " }).idleMs).toBe(60 * 60 * 1000);
+
+    expect(capturedIdleConfig({ NEREDEO_IDLE_CHECK_MS: "" })).toEqual({
+      idleMs: 60 * 60 * 1000,
+      checkMs: 30000,
+    });
+    expect(capturedIdleConfig({ NEREDEO_IDLE_CHECK_MS: " \t" }).checkMs).toBe(30000);
+
+    expect(capturedIdleConfig({ NEREDEO_IDLE_MINUTES: "0" })).toEqual({
+      idleMs: 0,
+      checkMs: 30000,
+    });
   });
 });

@@ -5,12 +5,16 @@
 const { createIdleGuard } = require("./idle-guard.js");
 
 function minutesFromEnv() {
-  const parsed = Number(process.env.NEREDEO_IDLE_MINUTES ?? "60");
+  const raw = process.env.NEREDEO_IDLE_MINUTES;
+  if (raw === undefined || raw.trim() === "") return 60;
+  const parsed = Number(raw);
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : 60;
 }
 
 function checkMsFromEnv() {
-  const parsed = Number(process.env.NEREDEO_IDLE_CHECK_MS ?? "30000");
+  const raw = process.env.NEREDEO_IDLE_CHECK_MS;
+  if (raw === undefined || raw.trim() === "") return 30000;
+  const parsed = Number(raw);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : 30000;
 }
 
