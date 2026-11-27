@@ -10,7 +10,10 @@ const mocks = vi.hoisted(() => ({
   listStatuses: vi.fn(async () => [{ key: "calisiyor", label: "Çalışıyor" }]),
   getAdminDashboard: vi.fn(async () => ({ items: 24, devices: 12, consumables: 18, areas: 5, statuses: 4, openIssues: 3 })),
   deleteItemAction: vi.fn(async () => {}),
+  getActor: vi.fn(async () => ({ id: 4, role: "SUPER_ADMIN" })),
+  can: vi.fn(() => false),
 }));
+vi.mock("@/services/authorization", () => ({ getActor: mocks.getActor, can: mocks.can }));
 vi.mock("@/services/item.service", () => ({ listItems: mocks.listItems }));
 vi.mock("@/services/admin.service", () => ({ listAreas: mocks.listAreas, listStatuses: mocks.listStatuses, getAdminDashboard: mocks.getAdminDashboard }));
 vi.mock("@/app/actions", () => ({ deleteItemAction: mocks.deleteItemAction }));
@@ -40,6 +43,19 @@ describe("admin eşya yönetimi", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.listItems.mockResolvedValue([item]);
+    mocks.getActor.mockResolvedValue({ id: 4, role: "SUPER_ADMIN" } as never);
+    mocks.can.mockReturnValue(false);
+  });
+
+  it("Excel'e Aktar butonu yalnızca süper adminede görünür", async () => {
+    const adminHtml = await render();
+    expect(adminHtml).not.toContain("/admin/export");
+    expect(adminHtml).not.toContain("Aktar");
+
+    mocks.can.mockReturnValue(true);
+    const superHtml = await render();
+    expect(superHtml).toContain('href="/admin/export"');
+    expect(superHtml).toContain("Excel&#x27;e Aktar");
   });
 
   it("pano korunur, rozet filtreli sayıyı gösterir", async () => {

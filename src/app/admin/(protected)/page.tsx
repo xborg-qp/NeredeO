@@ -12,6 +12,7 @@ import { getItemStatusPresentation } from "@/lib/itemStatus";
 import { paginate, readPage } from "@/lib/pagination";
 import { uploadUrl } from "@/lib/paths";
 import { getAdminDashboard, listAreas, listStatuses } from "@/services/admin.service";
+import { can, getActor } from "@/services/authorization";
 import { listItems } from "@/services/item.service";
 
 const errors: Record<string, string> = {
@@ -26,6 +27,7 @@ export default async function AdminPage({
 }) {
   const params = await searchParams;
   const filters = readAdminItemFilters(params);
+  const actor = await getActor();
   const [items, areas, statuses, dashboard] = await Promise.all([
     listItems(),
     listAreas(),
@@ -54,7 +56,12 @@ export default async function AdminPage({
           </div>
           <p className="text-gray-600">Eşyaları ekleyin, düzenleyin veya silin.</p>
         </div>
-        <Link href="/admin/items/new" className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">+ Yeni Eşya</Link>
+        <div className="flex items-center gap-2">
+          {can(actor, "super:manage") && (
+            <Link href="/admin/export" className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Excel'e Aktar</Link>
+          )}
+          <Link href="/admin/items/new" className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">+ Yeni Eşya</Link>
+        </div>
       </div>
 
       {filters.error && <p className="rounded bg-red-50 p-2 text-sm text-red-700">{errors[filters.error] || "Bir hata oluştu."}</p>}
