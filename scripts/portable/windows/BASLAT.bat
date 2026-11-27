@@ -64,6 +64,10 @@ icacls "%PASSWORD_FILE%" /inheritance:r /grant:r "%USERNAME%:(F)" >nul 2>&1
 for /f "usebackq delims=" %%P in ("%PASSWORD_FILE%") do set "ADMIN_PASSWORD=%%P"
 if not defined ADMIN_PASSWORD goto :hata_sifre
 
+set "DATABASE_URL=file:%CD:\=/%/data/db/app.db"
+set "NEREDEO_DATA_DIR=%CD%\data"
+set "NEREDEO_UPLOADS_DIR=%CD%\data\uploads"
+
 set "PRISMA_CLI="
 if exist "app\node_modules\prisma\build\index.js" set "PRISMA_CLI=app\node_modules\prisma\build\index.js"
 if not defined PRISMA_CLI if exist "node_modules\prisma\build\index.js" set "PRISMA_CLI=node_modules\prisma\build\index.js"
@@ -75,10 +79,6 @@ if exist "%MIGRATIONS%" (
     echo [UYARI] Prisma CLI bulunamadi; mevcut DB ile devam ediliyor.
   )
 )
-
-set "DATABASE_URL=file:%CD:\=/%/data/db/app.db"
-set "NEREDEO_DATA_DIR=%CD%\data"
-set "NEREDEO_UPLOADS_DIR=%CD%\data\uploads"
 
 set "NEW_PID="
 for /f "usebackq delims=" %%I in (`powershell -NoProfile -Command "$p = Start-Process -FilePath '%CD%\runtime\node\node.exe' -ArgumentList '%CD%\app\idle-server.js' -WorkingDirectory '%CD%\app' -WindowStyle Hidden -PassThru -RedirectStandardOutput '%CD%\data\logs\neredeo.log' -RedirectStandardError '%CD%\data\logs\neredeo-error.log'; $p.Id"`) do set "NEW_PID=%%I"

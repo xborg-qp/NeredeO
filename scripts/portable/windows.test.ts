@@ -71,6 +71,27 @@ describe("Windows portable betikleri", () => {
     expect(src).not.toContain("shutdown");
   });
 
+  it("BASLAT paket DB ortamini migrate deploy'dan once ayarlar", () => {
+    const src = read("BASLAT.bat");
+    const dbUrl = 'set "DATABASE_URL=file:%CD:\\=/%/data/db/app.db"';
+    const migrate = "migrate deploy --schema=";
+
+    expect(src).toContain(dbUrl);
+    expect(src).toContain('set "NODE_ENV=production"');
+    expect(src).toContain('if defined BIND_HOST set "HOSTNAME=%BIND_HOST%"');
+    expect(src).toContain('set "NEREDEO_DATA_DIR=%CD%\\data"');
+    expect(src).toContain('set "NEREDEO_UPLOADS_DIR=%CD%\\data\\uploads"');
+
+    const dbIndex = src.indexOf(dbUrl);
+    const dataDirIndex = src.indexOf('set "NEREDEO_DATA_DIR=%CD%\\data"');
+    const uploadsIndex = src.indexOf('set "NEREDEO_UPLOADS_DIR=%CD%\\data\\uploads"');
+    const migrateIndex = src.indexOf(migrate);
+    expect(migrateIndex).toBeGreaterThan(-1);
+    expect(dbIndex).toBeLessThan(migrateIndex);
+    expect(dataDirIndex).toBeLessThan(migrateIndex);
+    expect(uploadsIndex).toBeLessThan(migrateIndex);
+  });
+
   it("DURDUR PID'i tasklist ile dogrular, once nazik sonra zorla sonlandirir", () => {
     const src = read("DURDUR.bat");
     for (const token of [
