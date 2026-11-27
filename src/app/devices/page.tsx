@@ -140,7 +140,7 @@ export default async function DevicesPage({
                         {[device.brand, device.model].filter(Boolean).join(" ") || fullTypeLabel}
                       </p>
                     </div>
-                    <ContributorBadge name={device.createdBy?.displayName} avatarColor={device.createdBy?.avatarColor} label="Ekleyen" />
+                    <ContributorBadge name={device.createdBy?.displayName} avatarColor={device.createdBy?.avatarColor} label="Ekleyen" className="self-start" />
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-2 border-t px-4 py-3">

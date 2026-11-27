@@ -20,10 +20,10 @@ describe("liste kartları mobil düzen", () => {
     expect(text).toContain('flex flex-col gap-3 p-4 sm:flex-row sm:gap-4');
     expect(text).toContain('w-full sm:w-[170px] sm:shrink-0');
     expect(text).toContain('h-40 w-full rounded object-cover sm:h-[170px] sm:w-[170px]');
-    expect(text).toContain('h-40 w-full items-center justify-center rounded bg-gray-100');
-    expect(text).toContain('sm:h-[170px] sm:w-[170px]');
-    expect(text).toContain('flex min-w-0 flex-1 flex-col gap-2 sm:flex-row');
+    expect(text).toContain('flex h-40 w-full items-center justify-center rounded bg-gray-100 text-center text-sm text-gray-400 sm:h-[170px] sm:w-[170px]');
+    expect(text).toContain('flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3');
     expect(text).toContain('min-w-0 space-y-2 break-words');
+    expect(text).toContain('label="Ekleyen" className="self-start" />');
     expect(text).toContain('justify-between gap-2 border-t px-4 py-3');
   });
 

@@ -120,7 +120,7 @@ export default async function ItemsPage({
                       </h2>
                       <p className="text-sm text-gray-700">{presentation.label.toLocaleLowerCase("tr-TR")} · {item.quantityAvailable} / {item.quantityTotal}</p>
                     </div>
-                    <ContributorBadge name={item.createdBy?.displayName} avatarColor={item.createdBy?.avatarColor} label="Ekleyen" />
+                    <ContributorBadge name={item.createdBy?.displayName} avatarColor={item.createdBy?.avatarColor} label="Ekleyen" className="self-start" />
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-2 border-t px-4 py-3">

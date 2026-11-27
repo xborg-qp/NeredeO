@@ -184,7 +184,7 @@ export default async function HomePage({
                       </h2>
                       <p className="text-sm text-gray-700">{u.subtitle}</p>
                     </div>
-                    <ContributorBadge name={u.createdBy?.displayName} avatarColor={u.createdBy?.avatarColor} label="Ekleyen" />
+                    <ContributorBadge name={u.createdBy?.displayName} avatarColor={u.createdBy?.avatarColor} label="Ekleyen" className="self-start" />
                   </div>
                 </div>
                 <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
