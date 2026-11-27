@@ -58,7 +58,7 @@ export default async function AdminPage({
         </div>
         <div className="flex items-center gap-2">
           {can(actor, "super:manage") && (
-            <Link href="/admin/export" className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Excel'e Aktar</Link>
+            <Link href="/admin/export" className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Excel&apos;e Aktar</Link>
           )}
           <Link href="/admin/items/new" className="rounded bg-green-600 px-4 py-2 text-white hover:bg-green-700">+ Yeni Eşya</Link>
         </div>
