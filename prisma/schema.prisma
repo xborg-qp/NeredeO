@@ -1,8 +1,8 @@
 // Sade: Veritabanının (kalıcı defterin) tablolarını ve birbirleriyle nasıl bağlandığını tarif eder.
-// Teknik: Prisma şeması; SQLite kullanılır, bağlantı DATABASE_URL'den gelir. "native" hedefi Windows'ta otomatik Windows motorunu üretir; elle "windows" eklemeye gerek yok.
+// Teknik: Prisma şeması; SQLite kullanılır, bağlantı DATABASE_URL'den gelir. "windows-x64" istenen Windows x64 motorudur; Prisma 5 CLI bu hedefi "windows" adıyla tanır, build.mjs geçici şemada dönüştürür.
 generator client {
   provider      = "prisma-client-js"
-  binaryTargets = ["native", "debian-openssl-3.0.x", "debian-openssl-1.1.x", "rhel-openssl-3.0.x"]
+  binaryTargets = ["native", "debian-openssl-3.0.x", "debian-openssl-1.1.x", "rhel-openssl-3.0.x", "windows-x64"]
 }
 
 datasource db {

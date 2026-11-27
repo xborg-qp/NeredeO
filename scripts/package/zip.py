@@ -1,0 +1,38 @@
+# Sade: Paket dizinini tek bir zip dosyasına koyar; başlatma betikleri açıldığında çalıştırılabilir kalır.
+# Teknik: python3 zip.py <kaynak_dizin> <zip_dosyasi>; os.walk ile tüm dosyaları zipfile.ZipInfo olarak yazar, BASLAT.sh/DURDUR.sh 0o755, diğerleri 0o644 izni alır.
+import os
+import sys
+import time
+import zipfile
+
+EXECUTABLES = {"BASLAT.sh", "DURDUR.sh"}
+
+
+def main():
+    if len(sys.argv) != 3:
+        raise SystemExit("Kullanim: python3 zip.py <source_dir> <zip_path>")
+    source_dir = sys.argv[1]
+    zip_path = sys.argv[2]
+    if not os.path.isdir(source_dir):
+        raise SystemExit(f"Kaynak dizin bulunamadi: {source_dir}")
+    os.makedirs(os.path.dirname(os.path.abspath(zip_path)), exist_ok=True)
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        for root, dirs, files in os.walk(source_dir):
+            dirs.sort()
+            for name in sorted(files):
+                full_path = os.path.join(root, name)
+                arc_name = os.path.relpath(full_path, source_dir).replace(os.sep, "/")
+                stat = os.stat(full_path)
+                info = zipfile.ZipInfo(
+                    arc_name, date_time=time.localtime(stat.st_mtime)[:6]
+                )
+                mode = 0o755 if name in EXECUTABLES else 0o644
+                info.external_attr = (mode & 0xFFFF) << 16
+                info.compress_type = zipfile.ZIP_DEFLATED
+                with open(full_path, "rb") as stream:
+                    archive.writestr(info, stream.read())
+    print(f"[BILGI] Zip yazildi: {zip_path}")
+
+
+if __name__ == "__main__":
+    main()

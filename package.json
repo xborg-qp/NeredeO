@@ -12,10 +12,11 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "postinstall": "prisma generate",
+    "postinstall": "node scripts/package/build.mjs --generate-only",
     "seed": "node prisma/seed.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "package": "node scripts/package/build.mjs"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
