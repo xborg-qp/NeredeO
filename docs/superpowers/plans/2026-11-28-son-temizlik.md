@@ -10,6 +10,8 @@
 
 **Spec:** `docs/superpowers/specs/2026-11-28-son-temizlik-design.md`
 
+**Durum:** Tamamlandı; tüm adımlar `[x]` işaretli. Yürütme kanıtı: commit `270021a` ve gitignored ledger `/.superpowers/sdd/2026-11-28-son-temizlik/progress.md`.
+
 ## Global Constraints
 
 - Yedek konumu: `/tmp/opencode/cleanup-backup-2026-11-28/` — yedek doğrulanmadan silme başlamaz.
@@ -40,7 +42,7 @@
 - Consumes: Mevcut `prisma/dev.db` ve çalışan Next sunucusu (port 3000).
 - Produces: Temizlenmiş DB; Task 2 bu DB üzerinde build/restart doğrulaması yapar.
 
-- [ ] **Step 1: Ön durumu kaydet (kırmızı sayım)**
+- [x] **Step 1: Ön durumu kaydet (kırmızı sayım)**
 
 Run:
 ```bash
@@ -48,7 +50,7 @@ sqlite3 prisma/dev.db "SELECT 'Item',count(*) FROM Item UNION ALL SELECT 'Device
 ```
 Expected: `Item=252`, `Device=253`, `Consumable=255`, `ChangeRequest=250`, `DeviceIssue=1`, `Session=8` — hedef değerlerden farklı (kırmızı).
 
-- [ ] **Step 2: Sunucuyu durdur ve yedeği al**
+- [x] **Step 2: Sunucuyu durdur ve yedeği al**
 
 Run:
 ```bash
@@ -64,7 +66,7 @@ ls -ld /tmp/opencode/cleanup-backup-2026-11-28/dev.db /tmp/opencode/cleanup-back
 ```
 Expected: port 3000 boş; `integrity_check` çıktısı `ok`; üç yedek yolu listeleniyor.
 
-- [ ] **Step 3: DB temizliğini tek transaction'da uygula**
+- [x] **Step 3: DB temizliğini tek transaction'da uygula**
 
 Run:
 ```bash
@@ -81,7 +83,7 @@ SQL
 ```
 Expected: komut exit 0, hata yok. Silme sırası `ChangeRequest` → `DeviceIssue` → `Session` → `Item` → `Device`/`Consumable` şeklinde; `createdById` alanları `Restrict` olduğu için `User` tablosuna dokunulmaz.
 
-- [ ] **Step 4: Sayımları doğrula (yeşil)**
+- [x] **Step 4: Sayımları doğrula (yeşil)**
 
 Run:
 ```bash
@@ -101,7 +103,7 @@ Expected: sırasıyla `0,4,10,3,1,3,5,0,0,0,3,1`.
 - Consumes: Task 1'in temizlenmiş DB'si ve doğrulanmış yedeği.
 - Produces: Temiz dosya ağacı, çalışan sunucu, commit edilmiş tasarım/plan belgeleri.
 
-- [ ] **Step 1: Dosya ön durumunu kaydet (kırmızı)**
+- [x] **Step 1: Dosya ön durumunu kaydet (kırmızı)**
 
 Run:
 ```bash
@@ -111,7 +113,7 @@ ls mangala-oyunu.jpg
 ```
 Expected: 1002 dosya, ~67M, dosya mevcut — hedef durumdan farklı (kırmızı).
 
-- [ ] **Step 2: Test görsellerini ve ilgisiz görseli sil**
+- [x] **Step 2: Test görsellerini ve ilgisiz görseli sil**
 
 Run:
 ```bash
@@ -120,7 +122,7 @@ rm mangala-oyunu.jpg
 ```
 Expected: komutlar exit 0; yedek Task 1 Step 2'de doğrulandı.
 
-- [ ] **Step 3: Dosya durumunu doğrula (yeşil)**
+- [x] **Step 3: Dosya durumunu doğrula (yeşil)**
 
 Run:
 ```bash
@@ -130,7 +132,7 @@ git status --short
 ```
 Expected: yalnızca `.gitkeep` listelenir; `mangala_silindi` yazılır; `git status --short` yalnızca iki yeni belgeyi (tasarım ve plan) untracked gösterir, `mangala-oyunu.jpg` görünmez — Step 6'da commit edilir.
 
-- [ ] **Step 4: Yeniden build al ve sunucuyu başlat**
+- [x] **Step 4: Yeniden build al ve sunucuyu başlat**
 
 Run:
 ```bash
@@ -146,7 +148,7 @@ echo "home_http=$code"
 ```
 Expected: `build_exit=0`, `home_http=200`.
 
-- [ ] **Step 5: Sayfa ve test doğrulaması**
+- [x] **Step 5: Sayfa ve test doğrulaması**
 
 Run:
 ```bash
@@ -157,9 +159,9 @@ npm test
 npm run typecheck
 npm run lint
 ```
-Expected: üç sayfa `200`; test 55 dosya / 389 test geçti; typecheck exit 0; lint 0 error / 12 mevcut uyarı. DB artık boş olduğu için listeler "kayıt yok" boş durumunu gösterir; kurulum cihazları/sarfları yönetim tarafında durur.
+Expected: üç sayfa `200`; test 55 dosya / 389 test geçti; typecheck exit 0; lint 0 error / 12 mevcut uyarı. Canlı durum: `/` 8 kayıt (3 korunmuş cihaz + 5 korunmuş sarf), `/items` 0 kayıt, `/devices` 3 kayıt. Bu, spec'in "boş durum/az sayıda kurulum kartı görünür" beklentisiyle uyumludur; kurulum verisi herkese açık listelerde de görünür, yönetim tarafında da durur.
 
-- [ ] **Step 6: Belgeleri commit et ve son durumu göster**
+- [x] **Step 6: Belgeleri commit et ve son durumu göster**
 
 Run:
 ```bash

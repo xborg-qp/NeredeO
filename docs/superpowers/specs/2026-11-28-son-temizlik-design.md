@@ -1,7 +1,7 @@
 # Son aşama temizliği — kısa tasarım
 
 **Tarih:** 28 Kasım 2026
-**Durum:** Yaklaşım A kullanıcı tarafından seçildi; belge onay bekliyor
+**Durum:** Kullanıcı 28 Kasım 2026'da yaklaşım A'yı ve kökteki `mangala-oyunu.jpg` dosyasının silinmesini onayladı; uygulama tamamlandı (commit `270021a`).
 
 ## Niyet ve neden
 
@@ -59,4 +59,4 @@ Uygulama son aşamaya geçiyor. Yük/load testleri sırasında veritabanına ekl
 
 ## Onay
 
-Bu belge onaylanmadan DB veya dosya silinmeyecek.
+Kullanıcı bu belgeyi 28 Kasım 2026'da onayladı; DB ve dosya silme işlemi onaylandıktan sonra yapıldı.
