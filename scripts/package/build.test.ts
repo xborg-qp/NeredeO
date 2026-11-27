@@ -1,7 +1,15 @@
 // Sade: Çevrimdışı paketleyicinin sözleşmesini (sabit sürüm, dosya haritası, komut seçenekleri, motor) doğrular.
 // Teknik: Vitest ile build.mjs'den saf dışa aktarımları okur, şemayı ve geçici bir dosyanın SHA-256'sını kontrol eder; ağ/indirme kullanmaz.
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -15,6 +23,17 @@ import {
 
 const REPO_ROOT = process.cwd();
 const TEMP_DIRS: string[] = [];
+
+const ZIP_MODES_PY = `
+import sys, zipfile
+expected = {"BASLAT.sh": 0o755, "runtime/node/bin/node": 0o755, "normal.txt": 0o644}
+with zipfile.ZipFile(sys.argv[1]) as archive:
+    for name, mode in expected.items():
+        actual = archive.getinfo(name).external_attr >> 16
+        print(name, oct(actual))
+        if actual != mode:
+            raise SystemExit(f"{name}: beklenen {oct(mode)}, bulunan {oct(actual)}")
+`;
 
 function tempFileWith(content: string): string {
   const dir = mkdtempSync(path.join(tmpdir(), "neredeo-sha-"));
@@ -82,5 +101,38 @@ describe("paketleme sozlesmesi", () => {
     expect(expected).toBe("fc63d7cc4396b57a89601da3c34fbf3317f7fbf97938c0c6d6d3cd1e10612877");
     expect(await verifySha256(file, expected)).toBe(true);
     expect(await verifySha256(file, "0".repeat(64))).toBe(false);
+  });
+
+  it("zip.py çalıştırma bitini korur ve başlatma betiklerini 0o755 tutar", () => {
+    const sourceDir = mkdtempSync(path.join(tmpdir(), "neredeo-zip-"));
+    const outDir = mkdtempSync(path.join(tmpdir(), "neredeo-zip-out-"));
+    TEMP_DIRS.push(sourceDir, outDir);
+    mkdirSync(path.join(sourceDir, "runtime", "node", "bin"), { recursive: true });
+
+    const launcher = path.join(sourceDir, "BASLAT.sh");
+    const nodeBinary = path.join(sourceDir, "runtime", "node", "bin", "node");
+    const normalFile = path.join(sourceDir, "normal.txt");
+    writeFileSync(launcher, "#!/bin/sh\n", "utf8");
+    writeFileSync(nodeBinary, "node-stub", "utf8");
+    writeFileSync(normalFile, "plain", "utf8");
+    chmodSync(launcher, 0o644); // paketlenirken çalıştırma bitini kaybetmiş betik
+    chmodSync(nodeBinary, 0o755);
+    chmodSync(normalFile, 0o644);
+
+    const zipPath = path.join(outDir, "package.zip");
+    const zipResult = spawnSync(
+      "python3",
+      [path.join(REPO_ROOT, "scripts", "package", "zip.py"), sourceDir, zipPath],
+      { encoding: "utf8" },
+    );
+    expect(zipResult.status, zipResult.stderr).toBe(0);
+
+    const check = spawnSync("python3", ["-c", ZIP_MODES_PY, zipPath], {
+      encoding: "utf8",
+    });
+    expect(check.status, `${check.stdout}\n${check.stderr}`).toBe(0);
+    expect(check.stdout).toContain("BASLAT.sh 0o755");
+    expect(check.stdout).toContain("runtime/node/bin/node 0o755");
+    expect(check.stdout).toContain("normal.txt 0o644");
   });
 });

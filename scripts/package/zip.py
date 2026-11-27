@@ -1,6 +1,7 @@
 # Sade: Paket dizinini tek bir zip dosyasına koyar; başlatma betikleri açıldığında çalıştırılabilir kalır.
-# Teknik: python3 zip.py <kaynak_dizin> <zip_dosyasi>; os.walk ile tüm dosyaları zipfile.ZipInfo olarak yazar, BASLAT.sh/DURDUR.sh 0o755, diğerleri 0o644 izni alır.
+# Teknik: python3 zip.py <kaynak_dizin> <zip_dosyasi>; os.walk ile tüm dosyaları zipfile.ZipInfo olarak yazar, çalıştırma biti olan dosyalar ve BASLAT.sh/DURDUR.sh 0o755, diğerleri 0o644 izni alır.
 import os
+import stat
 import sys
 import time
 import zipfile
@@ -22,11 +23,12 @@ def main():
             for name in sorted(files):
                 full_path = os.path.join(root, name)
                 arc_name = os.path.relpath(full_path, source_dir).replace(os.sep, "/")
-                stat = os.stat(full_path)
+                file_stat = os.stat(full_path)
                 info = zipfile.ZipInfo(
-                    arc_name, date_time=time.localtime(stat.st_mtime)[:6]
+                    arc_name, date_time=time.localtime(file_stat.st_mtime)[:6]
                 )
-                mode = 0o755 if name in EXECUTABLES else 0o644
+                is_executable = bool(stat.S_IMODE(file_stat.st_mode) & 0o111)
+                mode = 0o755 if name in EXECUTABLES or is_executable else 0o644
                 info.external_attr = (mode & 0xFFFF) << 16
                 info.compress_type = zipfile.ZIP_DEFLATED
                 with open(full_path, "rb") as stream:
