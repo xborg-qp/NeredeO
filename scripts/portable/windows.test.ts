@@ -1,0 +1,120 @@
+// Sade: Windows portable betiklerinin paket/komut sozlesmesini Linux uzerinde statik olarak dogrular.
+// Teknik: readFileSync ile bes dosya okunur; ilk iki satir, ortak kok cozumu, dosya yollari, PID/canlilik, sifre uretimi ve kisayol hedefi sabit belirteçlerle karsilastirilir. .bat dosyalari Windows'ta calistirildigi icin davranis testi yapilmaz.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+
+const WINDOWS_DIR = path.join(process.cwd(), "scripts", "portable", "windows");
+const NAMES = ["BASLAT.bat", "DURDUR.bat", "NEREDEO.bat", "KURULUM.bat"];
+
+function read(name: string): string {
+  return readFileSync(path.join(WINDOWS_DIR, name), "utf8");
+}
+
+function firstLines(name: string): string[] {
+  return read(name).split(/\r?\n/).slice(0, 2);
+}
+
+describe("Windows portable betikleri", () => {
+  it("dort betigin ilk iki satiri Sade/Teknik notu tasir", () => {
+    for (const name of NAMES) {
+      const [sade, teknik] = firstLines(name);
+      expect(sade.startsWith("REM Sade:")).toBe(true);
+      expect(teknik.startsWith("REM Teknik:")).toBe(true);
+    }
+  });
+
+  it("Windows betikleri paket kökünü, idle sunucusunu ve şifre dosyasını kullanır", () => {
+    expect(read("BASLAT.bat")).toContain("runtime\\node\\node.exe");
+    expect(read("BASLAT.bat")).toContain("app\\idle-server.js");
+    expect(read("BASLAT.bat")).toContain("data\\admin-password.txt");
+    expect(read("BASLAT.bat")).toContain('start "" http://localhost:');
+    expect(read("DURDUR.bat")).toContain("taskkill /F /PID");
+    expect(read("NEREDEO.bat")).toContain("BASLAT.bat");
+    expect(read("NEREDEO.bat")).toContain("DURDUR.bat");
+    expect(read("KURULUM.bat")).toContain("WScript.Shell");
+    expect(read("KURULUM.bat")).toContain("NeredeO.lnk");
+  });
+
+  it("dort betik de ayni paket koku cozumunu kullanir", () => {
+    for (const name of NAMES) {
+      const src = read(name);
+      expect(src).toContain('set "ROOT=%~dp0"');
+      expect(src).toContain('if not exist "%ROOT%app" set "ROOT=%~dp0.."');
+    }
+  });
+
+  it("BASLAT veri yollari, varsayilanlar ve guvenli ilk acilis sozlesmesini korur", () => {
+    const src = read("BASLAT.bat");
+    for (const token of [
+      "prisma\\schema.prisma",
+      "prisma\\migrations",
+      "data\\db\\template.db",
+      "data\\db\\app.db",
+      "data\\run\\neredeo.pid",
+      "data\\logs\\neredeo.log",
+      "data\\uploads",
+      "migrate deploy",
+      "Start-Process",
+      "-PassThru",
+      "-WindowStyle Hidden",
+      "Get-Random",
+      "icacls",
+      "ADMIN_PASSWORD",
+      "NEREDEO_SECURE_COOKIES",
+      "NEREDEO_OPEN_BROWSER",
+    ]) {
+      expect(src).toContain(token);
+    }
+    expect(src).toContain('set "PORT=3000"');
+    expect(src).toContain('set "HOSTNAME=0.0.0.0"');
+    expect(src).not.toContain("shutdown");
+  });
+
+  it("DURDUR PID'i tasklist ile dogrular, once nazik sonra zorla sonlandirir", () => {
+    const src = read("DURDUR.bat");
+    for (const token of [
+      "data\\run\\neredeo.pid",
+      "tasklist",
+      "taskkill /PID",
+      "timeout /t 1",
+      "taskkill /F /PID",
+      "for /L",
+      "del ",
+    ]) {
+      expect(src).toContain(token);
+    }
+    expect(src).not.toContain("shutdown");
+  });
+
+  it("NEREDEO tek giris noktasi olarak canli PID'e gore acar/kapatir", () => {
+    const src = read("NEREDEO.bat");
+    expect(src).toContain("data\\run\\neredeo.pid");
+    expect(src).toContain("tasklist");
+    expect(src).toContain("call ");
+    expect(src).toContain("DURDUR.bat");
+    expect(src).toContain("BASLAT.bat");
+    expect(src).not.toContain("shutdown");
+  });
+
+  it("KURULUM kullanicinin masaustune yonetici yetkisi olmadan kisayol kurar", () => {
+    const src = read("KURULUM.bat");
+    expect(src).toContain("New-Object -ComObject WScript.Shell");
+    expect(src).toContain("CreateShortcut");
+    expect(src).toContain("GetFolderPath('Desktop')");
+    expect(src).toContain("NeredeO.lnk");
+    expect(src).toContain("cmd.exe");
+    expect(src).toContain('/c ""');
+    expect(src).toContain("NEREDEO.bat");
+    expect(src).not.toMatch(/RunAs|-Verbadmin|Start-Process/i);
+  });
+
+  it("betikler kod sayfasina bagimli olmayan CRLF/ASCII dosyalardir", () => {
+    for (const name of NAMES) {
+      const src = read(name);
+      expect(src.charCodeAt(0)).not.toBe(0xfeff);
+      expect(/[^\x00-\x7f]/.test(src)).toBe(false);
+      expect(src.replace(/\r\n/g, "")).not.toContain("\n");
+    }
+  });
+});
