@@ -32,7 +32,7 @@
 - **Güvenli görsel yolu:** `/uploads/../x.png` atlanmalı, eksik dosya istisna fırlatmamalı → Task 1 Step 1.
 - **Boş envanter:** geçerli XLSX ve tek `Envanter` sayfası üretilmeli → Task 1 Step 1.
 - **İndirme sözleşmesi:** `Content-Type`, `Content-Disposition: attachment` ve ZIP imzası (`PK`) doğru olmalı → Task 2 Step 1, Task 4 Step 3.
-- **Paket bütünlüğü:** `exceljs` standalone çıktıya girmeli, portatif pakette görsel yolu `NEREDEO_UPLOADS_DIR` ile çözülmeli → Task 4 Step 2.
+- **Paket bütünlüğü:** `exceljs` Turbopack tarafından sunucu chunk'ına gömülür; standalone sunucu çalışıp indirme 200 dönmeli, portatif pakette görsel yolu `NEREDEO_UPLOADS_DIR` ile çözülmeli → Task 4 Step 2.
 
 ---
 
@@ -183,7 +183,7 @@ git commit -m "feat: add single export button and selection page"
 - [ ] **Step 1: Statik doğrulama**
 
 Run: `npm test && npm run typecheck && npm run lint && npm run build`
-Expected: test 55+ dosya / 389+ test geçti; typecheck 0; lint 0 error (12 mevcut uyarı); build exit 0. `test -d .next/standalone/node_modules/exceljs && echo exceljs_bundled` çıktısı `exceljs_bundled`.
+Expected: test 58 dosya / 403+ test geçti; typecheck 0; lint 0 error (12 mevcut uyarı); build exit 0. Turbopack `exceljs`'i sunucu chunk'ına gömer; standalone'da ayrı klasör aranmaz. Doğrulama: `grep -c exceljs '.next/server/chunks/'*.js` > 0 ve `.next/standalone/server.js` ile port 3100'da `?kind=all` indirmesi 200 + geçerli XLSX.
 
 - [ ] **Step 2: Sunucuyu yeniden başlat**
 
