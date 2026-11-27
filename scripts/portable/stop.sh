@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
-# Sade: Linux portable paketini kayıtlı PID ile durdurur.
-# Teknik: data/run/neredeo.pid dosyasındaki PID'yi nazikçe sonlandırır, gerekirse kill -9 yapar ve rm -f ile temizler; paket yolları v1 ile aynıdır.
+# Sade: Linux portable paketini kayıtlı PID ile nazikçe durdurur.
+# Teknik: Kökü app/ varlığına göre çözer, PID dosyasını doğrular, SIGTERM gönderir, 10 sn bekler ve gerekirse kill -9 ile son çare uygular.
 set -euo pipefail
 
-# NeredeO Linux Portable - stop.sh
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+if [ -d "${SCRIPT_DIR}/app" ]; then
+  ROOT="${SCRIPT_DIR}"
+else
+  ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
+fi
 
 RUN_DIR="${ROOT}/data/run"
 PID_FILE="${RUN_DIR}/neredeo.pid"
@@ -19,13 +21,8 @@ warn() {
   echo "[UYARI] $*" >&2
 }
 
-fail() {
-  echo "[HATA] $*" >&2
-  exit 1
-}
-
 if [ ! -f "${PID_FILE}" ]; then
-  warn "PID dosyası bulunamadı: ${PID_FILE}. Çalışan bir portable süreç yok veya farklı konumdan başlatılmış olabilir."
+  warn "PID dosyası bulunamadı: ${PID_FILE}. Çalışan bir NeredeO sunucusu yok olabilir."
   exit 0
 fi
 
@@ -45,7 +42,6 @@ fi
 info "Uygulama durduruluyor (PID: ${PID})..."
 kill "${PID}" 2>/dev/null || true
 
-# Nazik kapanma için bekle
 for _ in 1 2 3 4 5 6 7 8 9 10; do
   if ! kill -0 "${PID}" 2>/dev/null; then
     rm -f "${PID_FILE}"
@@ -55,7 +51,7 @@ for _ in 1 2 3 4 5 6 7 8 9 10; do
   sleep 1
 done
 
-warn "Süreç zamanında kapanmadı, SIGKILL gönderiliyor (PID: ${PID})..."
+warn "Süreç zamanında kapanmadı, son çare olarak kill -9 gönderiliyor (PID: ${PID})..."
 kill -9 "${PID}" 2>/dev/null || true
 rm -f "${PID_FILE}"
-info "Uygulama zorla durduruldu."
+info "Uygulama durduruldu."

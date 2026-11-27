@@ -27,17 +27,29 @@ describe("portable betikler ve kök düzeni", () => {
   it("başlatma betiği paket içi Node, uygulama, veri ve migration yollarını koruyor", () => {
     const src = read("start.sh");
 
-    expect(src).toContain("runtime/node/bin/node");
-    expect(src).toContain("app/server.js");
-    expect(src).toContain("data/db");
-    expect(src).toContain("data/run/neredeo.pid");
-    expect(src).toContain("prisma/migrations");
+    expect(src).toContain('NODE_BIN="${ROOT}/runtime/node/bin/node"');
+    expect(src).toContain('SERVER_JS="${APP_DIR}/server.js"');
+    expect(src).toContain('DB_DIR="${DATA_DIR}/db"');
+    expect(src).toContain('RUN_DIR="${DATA_DIR}/run"');
+    expect(src).toContain('PID_FILE="${RUN_DIR}/neredeo.pid"');
+    expect(src).toContain('MIGRATIONS_DIR="${PRISMA_DIR}/migrations"');
+  });
+
+  it("başlatma idle sarmalayıcısını ve rastgele şifre dosyasını kullanır", () => {
+    const src = read("start.sh");
+
+    expect(src).toContain('IDLE_SERVER_JS="${APP_DIR}/idle-server.js"');
+    expect(src).toContain('PASSWORD_FILE="${DATA_DIR}/admin-password.txt"');
+    expect(src).toContain('TEMPLATE_DB="${DB_DIR}/template.db"');
+    expect(src).toContain('HOSTNAME="${BIND_HOST:-0.0.0.0}"');
+    expect(src).toContain("NEREDEO_OPEN_BROWSER");
+    expect(src).toContain('if [ -d "${SCRIPT_DIR}/app" ]');
   });
 
   it("durdurma betiği paket PID dosyasını temizliyor", () => {
     const src = read("stop.sh");
 
-    expect(src).toContain("data/run/neredeo.pid");
+    expect(src).toContain('PID_FILE="${RUN_DIR}/neredeo.pid"');
     expect(src).toContain("kill -9");
     expect(src).toContain("rm -f");
   });
