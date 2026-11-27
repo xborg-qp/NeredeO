@@ -1,5 +1,5 @@
 // Sade: Sunucuya istek gelmediğinde tek seferlik güvenli kapanma sinyali verir; istek gelince süreyi sıfırlar.
-// Teknik: http/https createServer yamaları request olayında lastActivity'yi tazeler; tick eşiği aşınca onIdle'ı bir kez çağırır, dispose yamaları, dinleyicileri ve zamanlayıcıyı geri alır.
+// Teknik: http/https createServer yamaları request olayında lastActivity'yi tazeler; tick eşiği aşınca onIdle'ı bir kez çağırır, dispose korumayı etkisizleştirip yamaları, dinleyicileri ve zamanlayıcıyı geri alır.
 
 function createIdleGuard(options) {
   const {
@@ -52,6 +52,7 @@ function createIdleGuard(options) {
   const timer = idleMs === 0 ? null : schedule(tick, checkMs);
 
   function dispose() {
+    closed = true;
     if (timer !== null) cancel(timer);
     http.createServer = originalHttp;
     https.createServer = originalHttps;

@@ -104,4 +104,29 @@ describe("idle guard", () => {
 
     guard.dispose();
   });
+
+  it("dispose sonrası tick çağrılsa bile onIdle tetiklenmez", () => {
+    let time = 0;
+    const server = new EventEmitter();
+    const fakeHttp = { createServer: () => server };
+    const fakeHttps = { createServer: () => server };
+    const onIdle = vi.fn();
+    const guard = createIdleGuard({
+      http: fakeHttp,
+      https: fakeHttps,
+      now: () => time,
+      schedule: () => 1,
+      cancel: () => {},
+      idleMs: 1000,
+      checkMs: 100,
+      onIdle,
+    });
+
+    fakeHttp.createServer();
+    guard.dispose();
+
+    time = 5000;
+    guard.tick();
+    expect(onIdle).not.toHaveBeenCalled();
+  });
 });
