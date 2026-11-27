@@ -93,13 +93,13 @@ async function loadRows(kind: ExportKind, client: PrismaClient): Promise<ExportR
     const consumables = await client.consumable.findMany({
       include: {
         createdBy: true,
-        devices: { include: { device: { include: { area: true } } } },
+        devices: { orderBy: { id: "asc" }, include: { device: { include: { area: true } } } },
       },
       orderBy: { id: "asc" },
     });
     rows.push(
       ...consumables.map((consumable) => {
-        const linkedArea = consumable.devices.find((link) => link.device.area?.name)?.device.area?.name;
+        const linkedArea = consumable.devices[0]?.device.area?.name;
         return {
           id: consumable.id,
           name: consumable.name,
@@ -182,9 +182,9 @@ async function embedImage(workbook: ExcelJS.Workbook, sheet: ExcelJS.Worksheet, 
       editAs: "oneCell",
     });
     sheet.getRow(excelRow).height = 40;
-  } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code !== "ENOENT" && code !== "EACCES") throw error;
+  } catch {
+    // Görsel okunamıyorsa satır ve diğer kayıtlar korunur; hücre boş kalır.
+    return;
   }
 }
 

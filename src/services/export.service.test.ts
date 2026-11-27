@@ -2,7 +2,7 @@
 // Teknik: Gerçek SQLite ve geçici upload klasörü kullanılır; üretilen XLSX ExcelJS ile geri okunur.
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import ExcelJS from "exceljs";
-import { mkdtempSync, rmSync, writeFileSync } from "fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "fs";
 import os from "os";
 import path from "path";
 import { createTestDb, type TestDb } from "@/test/testDb";
@@ -106,6 +106,40 @@ describe("buildInventoryXlsx", () => {
 
     expect(sheet.getImages()).toHaveLength(0);
     expect(sheet.rowCount).toBe(7);
+  });
+
+  it("klasör, uzun dosya adı veya okunamayan görsel yolu tüm indirmeyi bozmaz", async () => {
+    const area = await db.client.area.create({ data: { name: "Bozuk Görsel" } });
+    mkdirSync(path.join(uploadsDir, "klasor.png"));
+    await db.client.item.create({ data: { name: "Klasör Yolu", areaId: area.id, imagePath: "/uploads/." } });
+    await db.client.item.create({ data: { name: "Klasör Adı", areaId: area.id, imagePath: "/uploads/klasor.png" } });
+    await db.client.item.create({
+      data: { name: "Uzun Ad", areaId: area.id, imagePath: `/uploads/${"x".repeat(300)}.png` },
+    });
+
+    const workbook = await readWorkbook(await buildInventoryXlsx("items", db.client));
+    const sheet = workbook.getWorksheet("Bozuk Görsel")!;
+
+    expect(sheet.getImages()).toHaveLength(0);
+    expect(sheet.rowCount).toBe(8);
+  });
+
+  it("sarf malzemesi alanı ilişkili ilk cihazın alanından gelir", async () => {
+    const area = await db.client.area.create({ data: { name: "Donanım" } });
+    const first = await db.client.device.create({ data: { name: "Alansız Cihaz" } });
+    const second = await db.client.device.create({ data: { name: "Donanım Cihazı", areaId: area.id } });
+    await db.client.consumable.create({
+      data: {
+        name: "İlk Bağlı Sarf",
+        consumableType: "Sarf",
+        devices: { create: [{ deviceId: first.id }, { deviceId: second.id }] },
+      },
+    });
+
+    const workbook = await readWorkbook(await buildInventoryXlsx("consumables", db.client));
+
+    expect(workbook.worksheets.map((sheet) => sheet.name)).toEqual(["Alan Belirtilmemiş"]);
+    expect(workbook.getWorksheet("Alan Belirtilmemiş")!.getRow(6).getCell(2).value).toBe("İlk Bağlı Sarf");
   });
 
   it("sarf malzemesi alanı ilişkili cihazdan gelir, ilişki yoksa Alan Belirtilmemiş olur", async () => {
