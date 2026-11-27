@@ -125,8 +125,8 @@ describe("ana envanter sayfası görsel düzeni", () => {
 
   it("ekleyen kartın sağ üstünde, durum rozeti alt şeritte görünür", async () => {
     const html = await renderHtml();
-    const cardStart = html.indexOf('<div class="flex gap-4 p-4">');
-    const bottomStart = html.indexOf('class="flex items-center justify-between border-t px-4 py-3"');
+    const cardStart = html.indexOf('<div class="flex flex-col gap-3 p-4 sm:flex-row sm:gap-4">');
+    const bottomStart = html.indexOf('class="flex items-center justify-between gap-2 border-t px-4 py-3"');
     const cardEnd = html.indexOf("</div></div>", bottomStart);
     const top = html.slice(cardStart, bottomStart);
     const bottom = html.slice(bottomStart, cardEnd);

@@ -123,8 +123,8 @@ describe("eşyalar listesi görsel düzeni", () => {
     expect(html).toContain("Fotoğraf eklenmedi");
     expect(html).toContain("Bilinmiyor");
     expect(html).toContain("3 / 4");
-    const top = html.slice(html.indexOf('class="flex gap-4 p-4"'), html.indexOf('class="flex items-center justify-between border-t'));
-    const bottom = html.slice(html.indexOf('class="flex items-center justify-between border-t'));
+    const top = html.slice(html.indexOf('class="flex flex-col gap-3 p-4 sm:flex-row sm:gap-4"'), html.indexOf('class="flex items-center justify-between gap-2 border-t'));
+    const bottom = html.slice(html.indexOf('class="flex items-center justify-between gap-2 border-t'));
     expect(top).toContain("Bilinmiyor");
     expect(top).not.toContain("Çalışıyor");
     expect(bottom).toContain("Çalışıyor");

@@ -122,16 +122,16 @@ export default async function DevicesPage({
             const typeLabel = getLabel(DEVICE_TYPE_LABELS_SHORT, device.deviceType, fullTypeLabel);
             return (
               <div key={device.id} className="overflow-hidden rounded-lg border bg-white shadow-sm">
-                <div className="flex gap-4 p-4">
-                  <Link href={href} className="w-[170px] shrink-0">
+                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:gap-4">
+                  <Link href={href} className="w-full sm:w-[170px] sm:shrink-0">
                     {device.imagePath ? (
-                      <img src={uploadUrl(device.imagePath) ?? ""} alt={device.name} className="h-[170px] w-[170px] rounded object-cover" />
+                      <img src={uploadUrl(device.imagePath) ?? ""} alt={device.name} className="h-40 w-full rounded object-cover sm:h-[170px] sm:w-[170px]" />
                     ) : (
-                      <div className="flex h-[170px] min-h-[150px] w-[170px] items-center justify-center rounded bg-gray-100 text-center text-sm text-gray-400">Fotoğraf eklenmedi</div>
+                      <div className="flex h-40 w-full items-center justify-center rounded bg-gray-100 text-center text-sm text-gray-400 sm:h-[170px] sm:w-[170px]">Fotoğraf eklenmedi</div>
                     )}
                   </Link>
-                  <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-2">
+                  <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                    <div className="min-w-0 space-y-2 break-words">
                       <p className="text-xs uppercase tracking-wide text-gray-500">{typeLabel}{device.area ? ` · ${device.area.name}` : ""}</p>
                       <h2 className="text-xl font-bold">
                         <Link href={href} className="hover:underline">{device.name}</Link>
@@ -143,7 +143,7 @@ export default async function DevicesPage({
                     <ContributorBadge name={device.createdBy?.displayName} avatarColor={device.createdBy?.avatarColor} label="Ekleyen" />
                   </div>
                 </div>
-                <div className="flex items-center justify-between border-t px-4 py-3">
+                <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge text={getLabel(PRINTER_OPERATIONAL_LABELS, device.operationalStatus, device.operationalStatus)} tone={active ? "green" : "gray"} />
                     {hasIssue && <StatusBadge text={`Açık arıza: ${device._count.issues}`} tone="red" />}

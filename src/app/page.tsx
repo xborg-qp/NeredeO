@@ -166,16 +166,16 @@ export default async function HomePage({
             const kindLabel = getLabel(INVENTORY_KIND_LABELS, u.kind, u.kind);
             return (
               <div key={`${u.kind}-${u.id}`} className="overflow-hidden rounded-lg border bg-white shadow-sm">
-                <div className="flex gap-4 p-4">
-                  <Link href={u.href} className="w-[170px] shrink-0">
+                <div className="flex flex-col gap-3 p-4 sm:flex-row sm:gap-4">
+                  <Link href={u.href} className="w-full sm:w-[170px] sm:shrink-0">
                     {u.imagePath ? (
-                      <img src={uploadUrl(u.imagePath) ?? ""} alt={u.name} className="h-[170px] w-[170px] rounded object-cover" />
+                      <img src={uploadUrl(u.imagePath) ?? ""} alt={u.name} className="h-40 w-full rounded object-cover sm:h-[170px] sm:w-[170px]" />
                     ) : (
-                      <div className="flex h-[170px] min-h-[150px] w-[170px] items-center justify-center rounded bg-gray-100 text-center text-sm text-gray-400">Fotoğraf eklenmedi</div>
+                      <div className="flex h-40 w-full items-center justify-center rounded bg-gray-100 text-center text-sm text-gray-400 sm:h-[170px] sm:w-[170px]">Fotoğraf eklenmedi</div>
                     )}
                   </Link>
-                  <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
-                    <div className="min-w-0 space-y-2">
+                  <div className="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
+                    <div className="min-w-0 space-y-2 break-words">
                       <p className="text-xs uppercase tracking-wide text-gray-500">
                         {u.area ? `${kindLabel} · ${u.area}` : kindLabel}
                       </p>
@@ -187,7 +187,7 @@ export default async function HomePage({
                     <ContributorBadge name={u.createdBy?.displayName} avatarColor={u.createdBy?.avatarColor} label="Ekleyen" />
                   </div>
                 </div>
-                <div className="flex items-center justify-between border-t px-4 py-3">
+                <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
                   <StatusBadge text={u.statusLabel} tone={u.statusTone} />
                   <Link href={u.href} className="text-sm font-medium text-blue-600 hover:underline">Detay →</Link>
                 </div>
