@@ -81,6 +81,13 @@ Betikler güvenlik duvarı kuralını sessizce değiştirmez; bu karar sizindir 
 
 ## 3. Linux: kurulum ve ilk açılış
 
+> **Ön koşul:** Sistemde OpenSSL çalışma zamanı kütüphaneleri (`libssl3` / `libcrypto3`)
+> bulunmalıdır. Ubuntu, Debian, Fedora, Arch gibi masaüstü dağıtımlarında zaten hazırdır;
+> ayrıca bir kurulum gerekmez. Minimal sistemlerde ve bazı konteyner imajlarında eksikse
+> veritabanı motoru açılamaz ve sayfalar 500 döner; Debian/Ubuntu'da
+> `sudo apt-get install -y libssl3` ile giderilir. Sistemde ayrıca Node kurulu olmasına
+> gerek yoktur; paket kendi Node'unu içerir.
+
 1. `neredeo-linux-x64.zip` dosyasını kalıcı bir klasöre kopyalayın, örneğin
    `~/NeredeO/`. `/tmp` gibi geçici dizinler kullanmayın.
 2. Zip'i açın:
