@@ -167,7 +167,7 @@ Kendi IP'nizi Linux'ta `ip addr`, Windows'ta `ipconfig` ile öğrenebilirsiniz. 
 yalnızca aynı Wi-Fi/LAN'a bağlı cihazlarda çalışır ve güvenlik duvarı izni gerektirir
 (bölüm 7).
 
-Sunucu çalışırkenPID dosyası (`data/run/neredeo.pid`) tutulur. Günlük kayıtları
+Sunucu çalışırken PID dosyası (`data/run/neredeo.pid`) tutulur. Günlük kayıtları
 `data/logs/neredeo.log` içindedir. Tarayıcı sekmesini kapatmak sunucuyu kapatmaz; sunucu
 arka planda çalışmaya devam eder.
 
@@ -178,9 +178,9 @@ arka planda çalışmaya devam eder.
 - Varsayılan olarak, **60 dakika boyunca uygulamaya hiçbir HTTP isteği gelmezse yalnızca
   NeredeO sunucusu kendini kapatır**. Bilgisayar kapanmaz, uykuya dalmaz, başka programlar
   etkilenmez.
-- Sayfa yenileme, görsel/JS/CSS indirme, Excel indirme, API çağrısı — **herhangi bir HTTP
-  isteği** sayacı sıfırlar. Tarayıcı sekmesi açık kalsa bile istek gelmediği sürece sayaç
-  ilerler; sunucu kapanır, kısayolla tekrar açılabilirsiniz.
+- Sayfa yenileme, görsel/JS/CSS ve `_next` varlıkları, Excel indirme, API çağrısı —
+  **herhangi bir HTTP isteği** sayacı sıfırlar. Tarayıcı sekmesi açık kalsa bile istek
+  gelmediği sürece sayaç ilerler; sunucu kapanır, kısayolla tekrar açılabilirsiniz.
 - Kapanma naziktir: yeni istek kabulü durur, açık istekler tamamlanır, boştaki
   bağlantılar kapatılır ve günlüğe şu satır yazılır:
   `[BILGI] 60 dakika istek yok; NeredeO sunucusu güvenli şekilde kapatılıyor`.
@@ -287,7 +287,7 @@ data/
 | Şifre dosyası yok | Uygulamayı kapatıp `data/admin-password.txt` dosyasını silin; bir sonraki açılışta yeni rastgele şifre üretilir. Veritabanında zaten bir şifre varsa önce **Ayarlar → Görevli Şifresini Değiştir** ile eşitleyin. |
 | "Dosya kilitli" / silinemiyor (Windows) | Uygulama hâlâ çalışıyor olabilir. Kısayola ikinci tıkla kapatın veya `DURDUR.bat`'ı çalıştırın, birkaç saniye bekleyin. Görev Yöneticisi'nde `node.exe` görüyorsanız kapatın. |
 | Prisma / `migrate deploy` uyarısı | Pakette şema hazır ve `template.db` migration'lı geldiği için uyarı çoğu durumda zararsızdır; uygulama mevcut DB ile açılır. Yine de kapanmıyorsa `data/logs/neredeo.log` dosyasına bakın. Windows paketinde Prisma CLI yalnızca Linux schema-engine içerir; bu yüzden migrate adımı uyarı verebilir — **ilk açılış şablon DB ile çalışır**. |
-| Tarayıcı kendiliğinden açılmadı | Adresi elle yazın: `http://localhost:3000`. Linux'ta `xdg-open` kurulu olmayabilir; Windows'tashortcut yalnızca varsayılan tarayıcıyı açar. Sunucunun çalıştığını logdan doğrulayın. |
+| Tarayıcı kendiliğinden açılmadı | Adresi elle yazın: `http://localhost:3000`. Linux'ta `xdg-open` kurulu olmayabilir; Windows'ta kısayol yalnızca varsayılan tarayıcıyı açar. Sunucunun çalıştığını logdan doğrulayın. |
 | Windows masaüstünde kısayol görünmedi | Paket klasöründeki `KURULUM.bat`'a yeniden çift tıklayın. Kullanıcı klasörüne yazdığı için yönetici yetkisi gerekmez. Kısayolu elle de oluşturabilirsiniz: hedef `cmd /c ""<paket>\NEREDEO.bat""`, çalışma dizini paket klasörü. |
 | Uygulama çok erken kapandı | Son 60 dakikada hiçbir HTTP isteği gelmemiş olabilir. Sekme açık olsa bile istek yoksa sayaç sıfırlanmaz. Süreyi bölüm 6'daki `NEREDEO_IDLE_MINUTES` ile artırın veya `0` yapın. Logda kapanma satırı var mı kontrol edin. |
 | İkinci tık kapatmadı | `data\run\neredeo.pid` içindeki numaraya karşılık gelen süreç var mı? El ile `DURDUR.bat` çalıştırın. `NEREDEO.bat` yalnızca paket klasöründen çağrılmalı; kısayolun hedef/çalışma dizinini kontrol edin. |
