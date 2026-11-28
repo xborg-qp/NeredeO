@@ -1,6 +1,7 @@
 // Sade: Windows portable betiklerinin paket/komut sozlesmesini Linux uzerinde statik olarak dogrular.
 // Teknik: readFileSync ile bes dosya okunur; ilk iki satir, ortak kok cozumu, dosya yollari, PID/canlilik, sifre uretimi ve kisayol hedefi sabit belirteçlerle karsilastirilir. .bat dosyalari Windows'ta calistirildigi icin davranis testi yapilmaz.
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -90,6 +91,27 @@ describe("Windows portable betikleri", () => {
     expect(dbIndex).toBeLessThan(migrateIndex);
     expect(dataDirIndex).toBeLessThan(migrateIndex);
     expect(uploadsIndex).toBeLessThan(migrateIndex);
+  });
+
+  it("BASLAT sifre ureten PowerShell komutu gecerli dizinleme kullanir", () => {
+    const src = read("BASLAT.bat");
+    const passwordLine = src
+      .split(/\r?\n/)
+      .find((line) => line.includes("powershell -NoProfile -Command") && line.includes("Get-Random"));
+    expect(passwordLine).toBeDefined();
+    expect(passwordLine).toContain("$c[(Get-Random -Maximum $c.Length)]");
+    expect(passwordLine).not.toContain("$c[Get-Random");
+
+    // pwsh varsa komutu gercekten calistirip 16 karakterlik ciktiyi dogrula.
+    const pwsh = process.env.PWSH_BIN;
+    if (pwsh && existsSync(pwsh)) {
+      const command = passwordLine!.match(/-Command "(.*)"`\)/)?.[1];
+      expect(command).toBeDefined();
+      const output = execFileSync(pwsh, ["-NoProfile", "-Command", command!], {
+        encoding: "utf8",
+      }).trim();
+      expect(output).toMatch(/^[A-Za-z0-9]{16}$/);
+    }
   });
 
   it("DURDUR PID'i tasklist ile dogrular, once nazik sonra zorla sonlandirir", () => {

@@ -56,7 +56,7 @@ if not exist "%APP_DB%" (
 )
 
 if not exist "%PASSWORD_FILE%" (
-  for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; $p=''; for($i=0; $i -lt 16; $i++){ $p += $c[Get-Random -Maximum 62] }; $p"`) do <nul set /p "=%%P" > "%PASSWORD_FILE%"
+  for /f "usebackq delims=" %%P in (`powershell -NoProfile -Command "$c='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789'; $p=''; for($i=0; $i -lt 16; $i++){ $p += $c[(Get-Random -Maximum $c.Length)] }; $p"`) do <nul set /p "=%%P" > "%PASSWORD_FILE%"
   echo [BILGI] Ilk yonetici sifresi olusturuldu: %PASSWORD_FILE%
 )
 if not exist "%PASSWORD_FILE%" goto :hata_sifre
