@@ -93,6 +93,13 @@ describe("Windows portable betikleri", () => {
     expect(uploadsIndex).toBeLessThan(migrateIndex);
   });
 
+  it("BASLAT idle sunucusunu bosluklu yollarda da bulabilmek icin goreli arguman kullanir", () => {
+    const src = read("BASLAT.bat");
+    expect(src).toContain("-ArgumentList 'idle-server.js'");
+    expect(src).not.toContain("-ArgumentList '%CD%\\app\\idle-server.js'");
+    expect(src).toContain("-WorkingDirectory '%CD%\\app'");
+  });
+
   it("BASLAT sifre ureten PowerShell komutu gecerli dizinleme kullanir", () => {
     const src = read("BASLAT.bat");
     const passwordLine = src

@@ -81,7 +81,7 @@ if exist "%MIGRATIONS%" (
 )
 
 set "NEW_PID="
-for /f "usebackq delims=" %%I in (`powershell -NoProfile -Command "$p = Start-Process -FilePath '%CD%\runtime\node\node.exe' -ArgumentList '%CD%\app\idle-server.js' -WorkingDirectory '%CD%\app' -WindowStyle Hidden -PassThru -RedirectStandardOutput '%CD%\data\logs\neredeo.log' -RedirectStandardError '%CD%\data\logs\neredeo-error.log'; $p.Id"`) do set "NEW_PID=%%I"
+for /f "usebackq delims=" %%I in (`powershell -NoProfile -Command "$p = Start-Process -FilePath '%CD%\runtime\node\node.exe' -ArgumentList 'idle-server.js' -WorkingDirectory '%CD%\app' -WindowStyle Hidden -PassThru -RedirectStandardOutput '%CD%\data\logs\neredeo.log' -RedirectStandardError '%CD%\data\logs\neredeo-error.log'; $p.Id"`) do set "NEW_PID=%%I"
 
 if not defined NEW_PID goto :hata_start
 tasklist /FI "PID eq %NEW_PID%" /FO CSV /NH 2>nul | findstr /C:"\"%NEW_PID%\"" >nul
