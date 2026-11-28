@@ -20,6 +20,7 @@ import {
   NODE_VERSION,
   copyInto,
   parseArgs,
+  standaloneFilter,
   resolveLayout,
   verifySha256,
 } from "./build.mjs";
@@ -137,6 +138,16 @@ describe("paketleme sozlesmesi", () => {
     expect(check.stdout).toContain("BASLAT.sh 0o755");
     expect(check.stdout).toContain("runtime/node/bin/node 0o755");
     expect(check.stdout).toContain("normal.txt 0o644");
+  });
+
+  it("standalone filtresi eski paket zip'lerini ve .env dosyasını dışlar", () => {
+    const base = "/repo/.next/standalone";
+    expect(standaloneFilter(`${base}/server.js`)).toBe(true);
+    expect(standaloneFilter(`${base}/node_modules/next/dist/server.js`)).toBe(true);
+    expect(standaloneFilter(`${base}/.env`)).toBe(false);
+    expect(standaloneFilter(`${base}/.env.local`)).toBe(false);
+    expect(standaloneFilter(`${base}/dist`)).toBe(false);
+    expect(standaloneFilter(`${base}/dist/neredeo-linux-x64.zip`)).toBe(false);
   });
 
   it("standalone kopyası Next alias sembolik dizinlerini gerçek dosyaya çevirir", () => {

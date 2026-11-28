@@ -296,7 +296,18 @@ function appDestination(source, appDir) {
   return path.join(appDir, path.basename(source));
 }
 
-const withoutDotEnv = (sourcePath) => !path.basename(sourcePath).startsWith(".env");
+/** Next standalone çıktısındaki gizli dosyaları ve önceki paket zip'lerini atar. */
+export function standaloneFilter(sourcePath) {
+  const normalized = String(sourcePath).replace(/\\/g, "/");
+  const marker = "/.next/standalone/";
+  const index = normalized.indexOf(marker);
+  const relative = index >= 0 ? normalized.slice(index + marker.length) : normalized;
+  return (
+    !path.basename(sourcePath).startsWith(".env") &&
+    relative !== "dist" &&
+    !relative.startsWith("dist/")
+  );
+}
 
 function buildTemplateDb(repoRoot) {
   const workDir = mkdtempSync(path.join(tmpdir(), "neredeo-template-"));
@@ -355,7 +366,7 @@ function stagePackage(repoRoot, platform, stageDir, templateDb) {
       repoRoot,
       source,
       appDestination(source, appDir),
-      source === ".next/standalone" ? withoutDotEnv : undefined,
+      source === ".next/standalone" ? standaloneFilter : undefined,
       source === ".next/standalone",
     );
   }
