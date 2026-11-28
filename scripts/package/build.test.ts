@@ -4,10 +4,12 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   chmodSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -16,6 +18,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import {
   NODE_SHA256,
   NODE_VERSION,
+  copyInto,
   parseArgs,
   resolveLayout,
   verifySha256,
@@ -72,7 +75,7 @@ describe("paketleme sozlesmesi", () => {
     const layout = resolveLayout("/repo", "linux");
     expect(layout.rootScripts.BASLAT).toBe("scripts/portable/start.sh");
     expect(layout.rootScripts.DURDUR).toBe("scripts/portable/stop.sh");
-    expect(layout.docs).toEqual([]);
+    expect(layout.docs).toEqual(["KURULUM.md"]);
     expect(layout.data).toContain("data/db/template.db");
   });
 
@@ -134,5 +137,61 @@ describe("paketleme sozlesmesi", () => {
     expect(check.stdout).toContain("BASLAT.sh 0o755");
     expect(check.stdout).toContain("runtime/node/bin/node 0o755");
     expect(check.stdout).toContain("normal.txt 0o644");
+  });
+
+  it("standalone kopyası Next alias sembolik dizinlerini gerçek dosyaya çevirir", () => {
+    const repoDir = mkdtempSync(path.join(tmpdir(), "neredeo-copy-repo-"));
+    const outDir = mkdtempSync(path.join(tmpdir(), "neredeo-copy-out-"));
+    TEMP_DIRS.push(repoDir, outDir);
+    const source = path.join(repoDir, "standalone");
+    mkdirSync(path.join(source, ".next", "node_modules", "@prisma"), { recursive: true });
+    mkdirSync(path.join(source, "node_modules", "@prisma", "client"), { recursive: true });
+    writeFileSync(
+      path.join(source, "node_modules", "@prisma", "client", "default.js"),
+      "module.exports = {};",
+      "utf8",
+    );
+    symlinkSync(
+      path.join(source, "node_modules", "@prisma", "client"),
+      path.join(source, ".next", "node_modules", "@prisma", "client-alias"),
+    );
+
+    const destination = path.join(outDir, "app");
+    copyInto(repoDir, "standalone", destination, undefined, true);
+
+    const aliased = path.join(destination, ".next", "node_modules", "@prisma", "client-alias");
+    expect(existsSync(aliased)).toBe(true);
+    expect(readFileSync(path.join(aliased, "default.js"), "utf8")).toBe("module.exports = {};");
+  });
+
+  it("zip.py sembolik dizinleri takip edip pakete dahil eder", () => {
+    const sourceDir = mkdtempSync(path.join(tmpdir(), "neredeo-zip-link-"));
+    const outDir = mkdtempSync(path.join(tmpdir(), "neredeo-zip-link-out-"));
+    TEMP_DIRS.push(sourceDir, outDir);
+    mkdirSync(path.join(sourceDir, "real"), { recursive: true });
+    mkdirSync(path.join(sourceDir, "links"), { recursive: true });
+    writeFileSync(path.join(sourceDir, "real", "module.js"), "module", "utf8");
+    symlinkSync(path.join(sourceDir, "real"), path.join(sourceDir, "links", "alias"));
+
+    const zipPath = path.join(outDir, "package.zip");
+    const zipResult = spawnSync(
+      "python3",
+      [path.join(REPO_ROOT, "scripts", "package", "zip.py"), sourceDir, zipPath],
+      { encoding: "utf8" },
+    );
+    expect(zipResult.status, zipResult.stderr).toBe(0);
+
+    const check = spawnSync(
+      "python3",
+      [
+        "-c",
+        "import sys, zipfile; names = zipfile.ZipFile(sys.argv[1]).namelist(); " +
+          "print(*names, sep='\\n'); sys.exit(0 if 'links/alias/module.js' in names else 1)",
+        zipPath,
+      ],
+      { encoding: "utf8" },
+    );
+    expect(check.status, `${check.stdout}\n${check.stderr}`).toBe(0);
+    expect(check.stdout).toContain("links/alias/module.js");
   });
 });

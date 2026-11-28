@@ -1,5 +1,5 @@
 # Sade: Paket dizinini tek bir zip dosyasına koyar; başlatma betikleri açıldığında çalıştırılabilir kalır.
-# Teknik: python3 zip.py <kaynak_dizin> <zip_dosyasi>; os.walk ile tüm dosyaları zipfile.ZipInfo olarak yazar, çalıştırma biti olan dosyalar ve BASLAT.sh/DURDUR.sh 0o755, diğerleri 0o644 izni alır.
+# Teknik: python3 zip.py <kaynak_dizin> <zip_dosyasi>; os.walk ile sembolik dizinleri de takip edip dosyaları ZipInfo olarak yazar, çalıştırma biti olan dosyalar ve BASLAT.sh/DURDUR.sh 0o755, diğerleri 0o644 izni alır; kaynak dizin dışına çıkan bağlantılar atlanır.
 import os
 import stat
 import sys
@@ -17,11 +17,19 @@ def main():
     if not os.path.isdir(source_dir):
         raise SystemExit(f"Kaynak dizin bulunamadi: {source_dir}")
     os.makedirs(os.path.dirname(os.path.abspath(zip_path)), exist_ok=True)
+    source_root = os.path.realpath(source_dir)
+
+    def inside_source(path):
+        return os.path.realpath(path).startswith(source_root + os.sep)
+
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for root, dirs, files in os.walk(source_dir):
+        for root, dirs, files in os.walk(source_dir, followlinks=True):
             dirs.sort()
+            dirs[:] = [d for d in dirs if inside_source(os.path.join(root, d))]
             for name in sorted(files):
                 full_path = os.path.join(root, name)
+                if not inside_source(full_path):
+                    continue
                 arc_name = os.path.relpath(full_path, source_dir).replace(os.sep, "/")
                 file_stat = os.stat(full_path)
                 info = zipfile.ZipInfo(

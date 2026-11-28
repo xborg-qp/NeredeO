@@ -133,7 +133,7 @@ export function resolveLayout(repoRoot, platform) {
     app: [...APP_SOURCES],
     prisma: [...PRISMA_SOURCES],
     runtime: "runtime/node",
-    docs: [],
+    docs: ["KURULUM.md"],
     data: [...DATA_FILES, ...DATA_DIRS],
     node: {
       version: NODE_VERSION,
@@ -278,13 +278,13 @@ function extractNodeArchive(archive, destination, topDir) {
   }
 }
 
-function copyInto(repoRoot, source, destination, filter) {
+export function copyInto(repoRoot, source, destination, filter, dereference = false) {
   const absoluteSource = path.join(repoRoot, source);
   if (!existsSync(absoluteSource)) {
     throw new Error(`Paketleme girdisi bulunamadı: ${absoluteSource}`);
   }
   mkdirSync(path.dirname(destination), { recursive: true });
-  cpSync(absoluteSource, destination, { recursive: true, filter });
+  cpSync(absoluteSource, destination, { recursive: true, filter, dereference });
 }
 
 /** Repo içindeki kaynağın paket içindeki yerini belirler. */
@@ -351,7 +351,13 @@ function stagePackage(repoRoot, platform, stageDir, templateDb) {
 
   const appDir = path.join(stageDir, "app");
   for (const source of layout.app) {
-    copyInto(repoRoot, source, appDestination(source, appDir), source === ".next/standalone" ? withoutDotEnv : undefined);
+    copyInto(
+      repoRoot,
+      source,
+      appDestination(source, appDir),
+      source === ".next/standalone" ? withoutDotEnv : undefined,
+      source === ".next/standalone",
+    );
   }
   for (const source of layout.prisma) {
     copyInto(repoRoot, source, path.join(stageDir, source));
