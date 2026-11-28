@@ -100,6 +100,16 @@ describe("Windows portable betikleri", () => {
     expect(src).toContain("-WorkingDirectory '%CD%\\app'");
   });
 
+  it("BASLAT PID'i komut ikamesi yerine gecici dosyadan okur", () => {
+    const src = read("BASLAT.bat");
+    expect(src).not.toMatch(/for \/f[^\r\n]*`powershell[^\r\n]*Start-Process/);
+    expect(src).toContain('set "START_PID_FILE=data\\run\\neredeo-start.tmp"');
+    expect(src).toContain("-Value ([string]$p.Id) -NoNewline");
+    expect(src).toContain(
+      'for /f "usebackq delims=" %%I in ("%START_PID_FILE%") do set "NEW_PID=%%I"',
+    );
+  });
+
   it("BASLAT sifre ureten PowerShell komutu gecerli dizinleme kullanir", () => {
     const src = read("BASLAT.bat");
     const passwordLine = src

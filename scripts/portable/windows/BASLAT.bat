@@ -81,7 +81,11 @@ if exist "%MIGRATIONS%" (
 )
 
 set "NEW_PID="
-for /f "usebackq delims=" %%I in (`powershell -NoProfile -Command "$p = Start-Process -FilePath '%CD%\runtime\node\node.exe' -ArgumentList 'idle-server.js' -WorkingDirectory '%CD%\app' -WindowStyle Hidden -PassThru -RedirectStandardOutput '%CD%\data\logs\neredeo.log' -RedirectStandardError '%CD%\data\logs\neredeo-error.log'; $p.Id"`) do set "NEW_PID=%%I"
+set "START_PID_FILE=data\run\neredeo-start.tmp"
+if exist "%START_PID_FILE%" del "%START_PID_FILE%" >nul 2>&1
+powershell -NoProfile -Command "$p = Start-Process -FilePath '%CD%\runtime\node\node.exe' -ArgumentList 'idle-server.js' -WorkingDirectory '%CD%\app' -WindowStyle Hidden -PassThru -RedirectStandardOutput '%CD%\data\logs\neredeo.log' -RedirectStandardError '%CD%\data\logs\neredeo-error.log'; Set-Content -LiteralPath '%CD%\data\run\neredeo-start.tmp' -Value ([string]$p.Id) -NoNewline"
+if exist "%START_PID_FILE%" for /f "usebackq delims=" %%I in ("%START_PID_FILE%") do set "NEW_PID=%%I"
+if exist "%START_PID_FILE%" del "%START_PID_FILE%" >nul 2>&1
 
 if not defined NEW_PID goto :hata_start
 tasklist /FI "PID eq %NEW_PID%" /FO CSV /NH 2>nul | findstr /C:"\"%NEW_PID%\"" >nul
